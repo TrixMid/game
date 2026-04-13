@@ -3,7 +3,7 @@ const sessionId = params.get("sessionId");
 const level = params.get("level") || "1";
 
 const ROOM_WIDTH = 2000;
-const ROOM_HEIGHT = window.innerHeight + 120;
+const ROOM_HEIGHT = Math.max(1500, window.innerHeight + 500);
 const PLAYER_SPEED = 300;
 
 let summaryShown = false;
@@ -166,7 +166,7 @@ function showSummaryScreen(summary) {
 
     summaryShown = true;
 
-    const title = sceneRef.add.text(ROOM_WIDTH / 2, 160, "ABSCHLUSS", {
+    const title = sceneRef.add.text(ROOM_WIDTH / 2, 108, "ABSCHLUSS", {
         fontFamily: "Arial Black, Arial, sans-serif",
         fontSize: "38px",
         color: "#f5f5f5",
@@ -174,13 +174,18 @@ function showSummaryScreen(summary) {
         strokeThickness: 6
     }).setOrigin(0.5).setDepth(20);
 
-    const text =
-        "Team: " + (summary.playerName || "-") + "\n\n" +
-        "Punkte: " + (summary.totalPoints ?? 0) + " / " + (summary.maxPoints ?? 0) + "\n\n" +
-        "Score: " + (summary.scoreOutOf100 ?? 0) + " / 100\n\n" +
-        "Medaille: " + (summary.medal || "NONE");
+    let medalDe = "KEINE";
+    if (summary.medal === "GOLD") medalDe = "GOLD";
+    else if (summary.medal === "SILVER") medalDe = "SILBER";
+    else if (summary.medal === "BRONZE") medalDe = "BRONZE";
 
-    const summaryText = sceneRef.add.text(ROOM_WIDTH / 2, 330, text, {
+    const text =
+        "Team: " + (summary.playerName || "-") + "\n" +
+        "Punkte: " + (summary.totalPoints ?? 0) + " / " + (summary.maxPoints ?? 0) + "\n" +
+        "Score: " + (summary.scoreOutOf100 ?? 0) + " / 100\n" +
+        "Medaille: " + medalDe;
+
+    const summaryText = sceneRef.add.text(ROOM_WIDTH / 2, 213, text, {
         fontFamily: "Arial Black, Arial, sans-serif",
         fontSize: "30px",
         color: "#ffffff",
@@ -189,6 +194,8 @@ function showSummaryScreen(summary) {
         strokeThickness: 5,
         lineSpacing: 12
     }).setOrigin(0.5).setDepth(20);
+
+    fitTextToBox(summaryText, 760, 170, 30, 18);
 
     createNextDoor();
 
@@ -223,7 +230,7 @@ function drawReviewRoom() {
 
     scene.add.rectangle(ROOM_WIDTH / 2, 26, ROOM_WIDTH, 52, 0xe7dfd1).setDepth(-18);
 
-    [180, 340, 1660].forEach(x => {
+    [180, 340, 1660, 1820].forEach(x => {
         scene.add.image(x, 160, "window").setDepth(-10);
     });
 
@@ -391,7 +398,7 @@ function fitTextToBox(textObject, maxWidth, maxHeight, startSize, minSize) {
 }
 
 function createPlayer() {
-    player = sceneRef.physics.add.sprite(ROOM_WIDTH / 2, ROOM_HEIGHT - 900, "nerdPlayer");
+    player = sceneRef.physics.add.sprite(ROOM_WIDTH / 2, ROOM_HEIGHT - 700, "nerdPlayer");
     player.setCollideWorldBounds(true);
     player.setDepth(5);
     player.body.setSize(34, 62, true);
