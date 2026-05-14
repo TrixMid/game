@@ -398,6 +398,9 @@ function saveGapAnswersFromOverlay() {
         const gapId = gaps[i].id;
         const existingIndex = currentGapAnswers.findIndex(a => a.gapId === gapId);
         const selectedOption = gaps[i].options.find(opt => opt.gapOptionId == selectedVal);
+
+        if (!selectedOption) continue;
+
         if (existingIndex >= 0) {
             currentGapAnswers[existingIndex].selectedOptionId = parseInt(selectedVal);
             currentGapAnswers[existingIndex].userText = selectedOption.optionText;
@@ -494,7 +497,7 @@ function drawQuestionRoom() {
 
     /* Fenster */
     const windowY = 160;
-    [180, 340, 1660].forEach(x => {
+    [180, 340, 2160, 2320].forEach(x => {
         scene.add.image(x, windowY, "window").setDepth(-10).setScale(uiScale);
     });
 
