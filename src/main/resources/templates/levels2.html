@@ -56,12 +56,12 @@
 <body>
 
 <div id="teamPanel">
-    <label for="teamName">Teamname:</label>
+    <label for="teamName">Team Name:</label>
     <input id="teamName" type="text" placeholder="Team eingeben" maxlength="50" />
 </div>
 
 <script>
-    const ROOM_WIDTH = 2200;       // etwas breiter, damit 11 Bücher Platz haben
+    const ROOM_WIDTH = 2200;
     const ROOM_HEIGHT = Math.max(1100, window.innerHeight + 160);
     const PLAYER_SPEED = 300;
 
@@ -162,7 +162,7 @@
         const playerName = teamInput ? teamInput.value.trim() : "";
 
         if (!playerName) {
-            interactHint.setText("Bitte zuerst einen Teamnamen eingeben.");
+            interactHint.setText("Bitte zuerst einen Team Name eintragen.");
             return;
         }
 
@@ -225,7 +225,6 @@
         g.generateTexture("board", 420, 180);
         g.clear();
 
-        // Lehrer-Tisch breiter (1400px)
         g.fillStyle(0x8b5a2b, 1);
         g.fillRoundedRect(0, 0, 1400, 100, 8);
         g.fillStyle(0x6b3f1f, 1);
@@ -250,60 +249,19 @@
         g.generateTexture("chair", 50, 54);
         g.clear();
 
-        g.fillStyle(0xd64545, 1);
-        g.fillRoundedRect(0, 0, 52, 18, 3);
-        g.generateTexture("bookRed", 52, 18);
-        g.clear();
+        const bookColors = {
+            bookRed: 0xd64545, bookBlue: 0x3d73d6, bookGreen: 0x3aa65a, bookOrange: 0xf28c28,
+            bookPurple: 0x8e44ad, bookYellow: 0xf4d03f, bookTurquoise: 0x16a085, bookPink: 0xe91e63,
+            bookMint: 0x1abc9c, bookCarrot: 0xe67e22, bookNavy: 0x2c3e50,
+            bookViolet: 0x884ea0, bookTeal: 0x117a65, bookBrown: 0x784212, bookGray: 0x717d7e, bookGold: 0xd4ac0d
+        };
 
-        g.fillStyle(0x3d73d6, 1);
-        g.fillRoundedRect(0, 0, 52, 18, 3);
-        g.generateTexture("bookBlue", 52, 18);
-        g.clear();
-
-        g.fillStyle(0x3aa65a, 1);
-        g.fillRoundedRect(0, 0, 52, 18, 3);
-        g.generateTexture("bookGreen", 52, 18);
-        g.clear();
-
-        g.fillStyle(0xf28c28, 1);
-        g.fillRoundedRect(0, 0, 52, 18, 3);
-        g.generateTexture("bookOrange", 52, 18);
-        g.clear();
-
-        g.fillStyle(0x8e44ad, 1);
-        g.fillRoundedRect(0, 0, 52, 18, 3);
-        g.generateTexture("bookPurple", 52, 18);
-        g.clear();
-
-        g.fillStyle(0xf4d03f, 1);
-        g.fillRoundedRect(0, 0, 52, 18, 3);
-        g.generateTexture("bookYellow", 52, 18);
-        g.clear();
-
-        g.fillStyle(0x16a085, 1);
-        g.fillRoundedRect(0, 0, 52, 18, 3);
-        g.generateTexture("bookTurquoise", 52, 18);
-        g.clear();
-
-        g.fillStyle(0xe91e63, 1);
-        g.fillRoundedRect(0, 0, 52, 18, 3);
-        g.generateTexture("bookPink", 52, 18);
-        g.clear();
-
-        g.fillStyle(0x1abc9c, 1);
-        g.fillRoundedRect(0, 0, 52, 18, 3);
-        g.generateTexture("bookMint", 52, 18);
-        g.clear();
-
-        g.fillStyle(0xe67e22, 1);
-        g.fillRoundedRect(0, 0, 52, 18, 3);
-        g.generateTexture("bookCarrot", 52, 18);
-        g.clear();
-
-        g.fillStyle(0x2c3e50, 1);
-        g.fillRoundedRect(0, 0, 52, 18, 3);
-        g.generateTexture("bookNavy", 52, 18);
-        g.clear();
+        for (const [name, color] of Object.entries(bookColors)) {
+            g.fillStyle(color, 1);
+            g.fillRoundedRect(0, 0, 52, 18, 3);
+            g.generateTexture(name, 52, 18);
+            g.clear();
+        }
 
         g.fillStyle(0x1f1f1f, 1);
         g.fillEllipse(28, 14, 34, 20);
@@ -385,6 +343,8 @@
 
     function drawClassroom() {
         const centerX = ROOM_WIDTH / 2;
+        const boardX = centerX - 340;
+        const clockX = centerX - 50;
 
         this.add.rectangle(centerX, 170, ROOM_WIDTH, 340, 0xf4efe6).setDepth(-20);
         this.add.rectangle(centerX, ROOM_HEIGHT - 110, ROOM_WIDTH, 320, 0xc7925b).setDepth(-20);
@@ -397,32 +357,31 @@
 
         this.add.rectangle(centerX, 24, ROOM_WIDTH, 48, 0xe7dfd1).setDepth(-18);
 
-        [220, 390, 1280, 1450].forEach(x => {
+        [220, 390, 1660, 1820].forEach(x => {
             this.add.image(x, 160, "window").setDepth(-10).setScale(uiScale);
         });
 
-        this.add.image(760, 155, "board").setDepth(-9).setScale(uiScale);
-        this.add.text(760, 155, "11 Level zur Auswahl", {
+        this.add.image(boardX, 155, "board").setDepth(-9).setScale(uiScale);
+        this.add.text(boardX, 155, "16 Level zur Auswahl", {
             fontFamily: "Arial Black, Arial, sans-serif",
             fontSize: `${Math.round(32 * uiScale)}px`,
             color: "#f5f5f5"
         }).setOrigin(0.5).setDepth(-8);
 
-        this.add.circle(1050, 92, 32, 0xffffff).setDepth(-8);
-        this.add.circle(1050, 92, 32).setStrokeStyle(3, 0x444444).setDepth(-7);
-        this.add.line(0, 0, 1050, 92, 1050, 72, 0x444444).setLineWidth(3).setDepth(-6);
-        this.add.line(0, 0, 1050, 92, 1062, 92, 0x444444).setLineWidth(2).setDepth(-6);
+        this.add.circle(clockX, 92, 32, 0xffffff).setDepth(-8);
+        this.add.circle(clockX, 92, 32).setStrokeStyle(3, 0x444444).setDepth(-7);
+        this.add.line(0, 0, clockX, clockY = 92, clockX, 72, 0x444444).setLineWidth(3).setDepth(-6);
+        this.add.line(0, 0, clockX, 92, clockX + 12, 92, 0x444444).setLineWidth(2).setDepth(-6);
 
-        // Lehrertisch – neue Position, da breiter (x=ROOM_WIDTH/2, y=320)
-        this.add.image(ROOM_WIDTH / 2, 320, "teacherDesk").setDepth(1).setScale(uiScale);
+        this.add.image(centerX, 320, "teacherDesk").setDepth(1).setScale(uiScale);
 
-        const deskRows = [
+        const classroomDeskRows = [
             { y: 520, xs: [430, 760, 1090, 1420] },
             { y: 700, xs: [430, 760, 1090, 1420] },
             { y: 880, xs: [430, 760, 1090, 1420] }
         ];
 
-        for (const row of deskRows) {
+        for (const row of classroomDeskRows) {
             for (const x of row.xs) {
                 this.add.image(x, row.y, "studentDesk").setDepth(1).setScale(uiScale);
                 this.add.image(x, row.y + 62, "chair").setDepth(0).setScale(uiScale);
@@ -441,8 +400,8 @@
         createCollisionRect(ROOM_WIDTH - 20, ROOM_HEIGHT / 2, 40, ROOM_HEIGHT);
         createCollisionRect(ROOM_WIDTH / 2, 20, ROOM_WIDTH, 40);
 
-        // Kollision des Lehrertisches – nur den Tisch blockieren, nicht den Bereich davor
         createCollisionRect(ROOM_WIDTH / 2, 320, 1300, 50);
+        createCollisionRect(ROOM_WIDTH / 2, 350, 1300, 60);
 
         const deskRows = [
             { y: 545, xs: [430, 760, 1090, 1420] },
@@ -459,24 +418,19 @@
 
     function createLevelDesk() {
         const levelConfigs = [
-            { level: 1, texture: "bookRed" },
-            { level: 2, texture: "bookBlue" },
-            { level: 3, texture: "bookGreen" },
-            { level: 4, texture: "bookOrange" },
-            { level: 5, texture: "bookPurple" },
-            { level: 6, texture: "bookYellow" },
-            { level: 7, texture: "bookTurquoise" },
-            { level: 8, texture: "bookPink" },
-            { level: 9, texture: "bookMint" },
-            { level: 10, texture: "bookCarrot" },
-            { level: 11, texture: "bookNavy" }
+            { level: 1, texture: "bookRed" }, { level: 2, texture: "bookBlue" }, { level: 3, texture: "bookGreen" },
+            { level: 4, texture: "bookOrange" }, { level: 5, texture: "bookPurple" }, { level: 6, texture: "bookYellow" },
+            { level: 7, texture: "bookTurquoise" }, { level: 8, texture: "bookPink" }, { level: 9, texture: "bookMint" },
+            { level: 10, texture: "bookCarrot" }, { level: 11, texture: "bookNavy" }, { level: 12, texture: "bookViolet" },
+            { level: 13, texture: "bookTeal" }, { level: 14, texture: "bookBrown" }, { level: 15, texture: "bookGray" },
+            { level: 16, texture: "bookGold" }
         ];
 
-        const deskCenterX = ROOM_WIDTH / 2;
+        const centerX = ROOM_WIDTH / 2;
         const bookWidth = 52 * uiScale;
-        const bookSpacing = 45 * uiScale;
+        const bookSpacing = 35 * uiScale;
         const totalWidth = levelConfigs.length * (bookWidth + bookSpacing) - bookSpacing;
-        const startX = deskCenterX - totalWidth / 2 + bookWidth / 2;
+        const startX = centerX - totalWidth / 2 + bookWidth / 2;
 
         const bookY = 320 - 20;
         const textY = bookY - 30;
@@ -492,15 +446,15 @@
                 .setDepth(3)
                 .setScale(uiScale);
 
-            this.add.text(x, textY, "LEVEL " + cfg.level, {
+            this.add.text(x, textY, "LVL " + cfg.level, {
                 fontFamily: "Arial Black, Arial, sans-serif",
-                fontSize: `${Math.round(15 * uiScale)}px`,
+                fontSize: `${Math.round(14 * uiScale)}px`,
                 color: "#ffffff",
                 stroke: "#111111",
                 strokeThickness: 4
             }).setOrigin(0.5).setDepth(4);
 
-            const zone = this.add.zone(x, zoneY, 70, 70);
+            const zone = this.add.zone(x, zoneY, 60, 70);
             this.physics.world.enable(zone);
             zone.body.setAllowGravity(false);
             zone.body.moves = false;
@@ -513,7 +467,7 @@
     }
 
     function createPlayer() {
-        player = this.physics.add.sprite(ROOM_WIDTH / 2, ROOM_HEIGHT - 150, "nerdPlayer");
+        player = this.physics.add.sprite(ROOM_WIDTH / 2, 500, "nerdPlayer");
         player.setScale(uiScale);
         player.setCollideWorldBounds(true);
         player.setDepth(5);
@@ -545,7 +499,7 @@
             strokeThickness: 4
         }).setOrigin(0, 0).setScrollFactor(0).setDepth(100);
 
-        reminderText = this.add.text(textX, subtitleY + 28, "Vergiss nicht dein Team einzutragen.", {
+        reminderText = this.add.text(textX, subtitleY + 28, "Vergiss nicht deinen Team Name einzutragen.", {
             fontFamily: "Arial, sans-serif",
             fontSize: `${Math.round(17 * uiScale)}px`,
             color: "#ffffff",
@@ -570,8 +524,6 @@
     }
 
     function handleMovement() {
-        currentInteractable = null;
-
         const left = cursors.left.isDown || keyA.isDown;
         const right = cursors.right.isDown || keyD.isDown;
         const up = cursors.up.isDown || keyW.isDown;
