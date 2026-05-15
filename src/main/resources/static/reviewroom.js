@@ -166,7 +166,9 @@ function showSummaryScreen(summary) {
 
     summaryShown = true;
 
-    const title = sceneRef.add.text(ROOM_WIDTH / 2, 160, "ABSCHLUSS", {
+    const centerX = ROOM_WIDTH / 2;
+
+    const title = sceneRef.add.text(centerX, 108, "ABSCHLUSS", {
         fontFamily: "Arial Black, Arial, sans-serif",
         fontSize: "38px",
         color: "#f5f5f5",
@@ -174,13 +176,21 @@ function showSummaryScreen(summary) {
         strokeThickness: 6
     }).setOrigin(0.5).setDepth(20);
 
+    const medalLookup = {
+        'GOLD': 'GOLD',
+        'SILVER': 'SILBER',
+        'BRONZE': 'BRONZE',
+        'NONE': 'KEINE'
+    };
+    const localizedMedal = medalLookup[summary.medal] || summary.medal || 'KEINE';
+
     const text =
         "Team: " + (summary.playerName || "-") + "\n\n" +
         "Punkte: " + (summary.totalPoints ?? 0) + " / " + (summary.maxPoints ?? 0) + "\n\n" +
         "Score: " + (summary.scoreOutOf100 ?? 0) + " / 100\n\n" +
-        "Medaille: " + (summary.medal || "NONE");
+        "Medaille: " + localizedMedal;
 
-    const summaryText = sceneRef.add.text(ROOM_WIDTH / 2, 330, text, {
+    const summaryText = sceneRef.add.text(centerX, 213, text, {
         fontFamily: "Arial Black, Arial, sans-serif",
         fontSize: "30px",
         color: "#ffffff",
@@ -223,11 +233,12 @@ function drawReviewRoom() {
 
     scene.add.rectangle(ROOM_WIDTH / 2, 26, ROOM_WIDTH, 52, 0xe7dfd1).setDepth(-18);
 
-    [180, 340, 1660].forEach(x => {
+    [180, 340, 1660, 1820].forEach(x => {
         scene.add.image(x, 160, "window").setDepth(-10);
     });
 
-    scene.add.image(ROOM_WIDTH / 2, 190, "board").setDepth(-9);
+    const centerX = ROOM_WIDTH / 2;
+    scene.add.image(centerX, 190, "board").setDepth(-9);
 
     scene.add.text(28, 18, "ERGEBNIS / REVIEW", {
         fontFamily: "Arial Black, Arial, sans-serif",
@@ -245,7 +256,7 @@ function drawReviewRoom() {
         strokeThickness: 4
     }).setScrollFactor(0).setDepth(100);
 
-    scene.add.image(ROOM_WIDTH / 2, 365, "teacherDesk").setDepth(1);
+    scene.add.image(centerX, 365, "teacherDesk").setDepth(1);
 }
 
 function createBoardQuestion(reviewQuestion) {

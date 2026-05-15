@@ -494,15 +494,17 @@ function drawQuestionRoom() {
 
     /* Fenster */
     const windowY = 160;
-    [180, 340, 1660].forEach(x => {
+    [180, 340, 2160, 2320].forEach(x => {
         scene.add.image(x, windowY, "window").setDepth(-10).setScale(uiScale);
     });
 
-    /* Tafel weiter nach links */
-    scene.add.image(ROOM_WIDTH / 2 - 120, 190, "board").setDepth(-9).setScale(uiScale);
+    const centerX = ROOM_WIDTH / 2;
+
+    /* Tafel */
+    scene.add.image(centerX, 190, "board").setDepth(-9).setScale(uiScale);
 
     /* Uhr */
-    const clockX = 1510;
+    const clockX = centerX + 260;
     const clockY = 45;
     scene.add.circle(clockX, clockY, 30, 0xffffff).setDepth(-8);
     scene.add.circle(clockX, clockY, 30).setStrokeStyle(3, 0x444444).setDepth(-7);
@@ -510,7 +512,7 @@ function drawQuestionRoom() {
     scene.add.line(0, 0, clockX, clockY, clockX + 12, clockY, 0x444444).setLineWidth(2).setDepth(-6);
 
     /* Lehrertisch */
-    scene.add.image(ROOM_WIDTH / 2 - 120, 365, "teacherDesk").setDepth(1).setScale(uiScale);
+    scene.add.image(centerX, 365, "teacherDesk").setDepth(1).setScale(uiScale);
 
     scene.add.text(20, 56, `Level ${level} - Frage ${currentQuestionIndex + 1}${questions.length ? " / " + questions.length : ""}`, {
         fontFamily: "Arial, sans-serif",
@@ -529,8 +531,10 @@ function createBoardQuestion(question) {
         text = question?.startText || "Keine Frage vorhanden.";
     }
 
+    const centerX = ROOM_WIDTH / 2;
+
     const boardText = sceneRef.add.text(
-        ROOM_WIDTH / 2 - 120,
+        centerX,
         205,
         text,
         {
@@ -656,8 +660,10 @@ function showBoardMessage(message) {
     drawQuestionRoom.call(sceneRef);
     createPlayer.call(sceneRef);
 
+    const centerX = ROOM_WIDTH / 2;
+
     const msg = sceneRef.add.text(
-        ROOM_WIDTH / 2 - 120,
+        centerX,
         205,
         message,
         {
