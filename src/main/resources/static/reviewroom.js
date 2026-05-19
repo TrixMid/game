@@ -3,7 +3,7 @@ const sessionId = params.get("sessionId");
 const level = params.get("level") || "1";
 
 const ROOM_WIDTH = 2000;
-const ROOM_HEIGHT = window.innerHeight + 120;
+const ROOM_HEIGHT = Math.max(1500, window.innerHeight + 500);
 const PLAYER_SPEED = 300;
 
 let summaryShown = false;
@@ -166,7 +166,15 @@ function showSummaryScreen(summary) {
 
     summaryShown = true;
 
-    const title = sceneRef.add.text(ROOM_WIDTH / 2, 160, "ABSCHLUSS", {
+    const medalMap = {
+        "GOLD": "GOLD",
+        "SILVER": "SILBER",
+        "BRONZE": "BRONZE",
+        "NONE": "KEINE"
+    };
+    const medalGerman = medalMap[summary.medal] || summary.medal || "KEINE";
+
+    const title = sceneRef.add.text(ROOM_WIDTH / 2, 108, "ABSCHLUSS", {
         fontFamily: "Arial Black, Arial, sans-serif",
         fontSize: "38px",
         color: "#f5f5f5",
@@ -175,12 +183,12 @@ function showSummaryScreen(summary) {
     }).setOrigin(0.5).setDepth(20);
 
     const text =
-        "Team: " + (summary.playerName || "-") + "\n\n" +
-        "Punkte: " + (summary.totalPoints ?? 0) + " / " + (summary.maxPoints ?? 0) + "\n\n" +
-        "Score: " + (summary.scoreOutOf100 ?? 0) + " / 100\n\n" +
-        "Medaille: " + (summary.medal || "NONE");
+        "Team Name: " + (summary.playerName || "-") + "\n" +
+        "Punkte: " + (summary.totalPoints ?? 0) + " / " + (summary.maxPoints ?? 0) + "\n" +
+        "Score: " + (summary.scoreOutOf100 ?? 0) + " / 100\n" +
+        "Medaille: " + medalGerman;
 
-    const summaryText = sceneRef.add.text(ROOM_WIDTH / 2, 330, text, {
+    const summaryText = sceneRef.add.text(ROOM_WIDTH / 2, 213, text, {
         fontFamily: "Arial Black, Arial, sans-serif",
         fontSize: "30px",
         color: "#ffffff",
@@ -189,6 +197,8 @@ function showSummaryScreen(summary) {
         strokeThickness: 5,
         lineSpacing: 12
     }).setOrigin(0.5).setDepth(20);
+
+    fitTextToBox(summaryText, 760, 180, 30, 16);
 
     createNextDoor();
 
@@ -223,7 +233,7 @@ function drawReviewRoom() {
 
     scene.add.rectangle(ROOM_WIDTH / 2, 26, ROOM_WIDTH, 52, 0xe7dfd1).setDepth(-18);
 
-    [180, 340, 1660].forEach(x => {
+    [180, 340, 1660, 1820].forEach(x => {
         scene.add.image(x, 160, "window").setDepth(-10);
     });
 
@@ -246,6 +256,11 @@ function drawReviewRoom() {
     }).setScrollFactor(0).setDepth(100);
 
     scene.add.image(ROOM_WIDTH / 2, 365, "teacherDesk").setDepth(1);
+
+    /* Uhr */
+    const clockX = ROOM_WIDTH / 2 + 290;
+    const clockY = 45;
+    scene.add.image(clockX, clockY, "clock").setDepth(-8);
 }
 
 function createBoardQuestion(reviewQuestion) {
@@ -391,7 +406,7 @@ function fitTextToBox(textObject, maxWidth, maxHeight, startSize, minSize) {
 }
 
 function createPlayer() {
-    player = sceneRef.physics.add.sprite(ROOM_WIDTH / 2, ROOM_HEIGHT - 900, "nerdPlayer");
+    player = sceneRef.physics.add.sprite(ROOM_WIDTH / 2, 500, "nerdPlayer");
     player.setCollideWorldBounds(true);
     player.setDepth(5);
     player.body.setSize(34, 62, true);
@@ -458,6 +473,18 @@ function createTextures() {
     g.fillRect(18, 78, 16, 42);
     g.fillRect(286, 78, 16, 42);
     g.generateTexture("teacherDesk", 320, 120);
+    g.clear();
+
+    /* Uhr */
+    g.fillStyle(0xffffff, 1);
+    g.fillCircle(30, 30, 30);
+    g.lineStyle(3, 0x444444, 1);
+    g.strokeCircle(30, 30, 30);
+    g.lineStyle(3, 0x444444, 1);
+    g.lineBetween(30, 30, 30, 12);
+    g.lineStyle(2, 0x444444, 1);
+    g.lineBetween(30, 30, 42, 30);
+    g.generateTexture("clock", 60, 60);
     g.clear();
 
     g.fillStyle(0x9a6232, 1);
