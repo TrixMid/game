@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Lückenfelder verwalten</title>
@@ -13,11 +13,11 @@
 <body>
 <div id="menu">
     <ul>
-        <li><a href="/">Startseite</a></li>
-        <li><a href="/themes">Themen verwalten</a></li>
-        <li><a href="/teams">Teams verwalten</a></li>
-        <li><a href="/questionsets">Fragensätze verwalten</a></li>
-        <li><a href="/questions">Fragen verwalten</a></li>
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/themes">Themen</a></li>
+        <li><a href="/teams">Teams</a></li>
+        <li><a href="/questionsets">Fragensätze</a></li>
+        <li><a href="/questions">Fragen</a></li>
     </ul>
 </div>
 <h1 th:text="'Lückenfelder verwalten für Frage: ' + ${question.startText}"></h1>
@@ -53,11 +53,11 @@
     </div>
     <div>
         <label for="textBefore">Text davor:</label>
-        <input type="text" id="textBefore" th:field="*{textBefore}">
+        <input type="text" id="textBefore" th:field="*{textBefore}" placeholder="Text vor der Lücke">
     </div>
     <div>
         <label for="textAfter">Text danach:</label>
-        <input type="text" id="textAfter" th:field="*{textAfter}">
+        <input type="text" id="textAfter" th:field="*{textAfter}" placeholder="Text nach der Lücke">
     </div>
     <div>
         <button type="submit">Lückenfeld hinzufügen</button>

@@ -1,100 +1,65 @@
 <!DOCTYPE html>
-<html>
+<html lang="de">
 <head>
-    <title>Quiz</title>
+    <meta charset="UTF-8">
+    <title>Quiz (Veralteter Prototyp)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            flex-direction: column;
+        }
+        .disclaimer {
+            background-color: #ff4d4d;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 600px;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+    </style>
 </head>
-
 <body>
 
-<h1>Quiz</h1>
+<div class="disclaimer">
+    <h2>⚠️ VERALTETER PROTOTYP</h2>
+    <p>Diese Seite (quiz.html) dient nur zu Testzwecken und ist nicht Teil des aktiven Spiels. Bitte nutzen Sie die Phaser-basierte Umgebung über den Klassenraum.</p>
+    <a href="/levels2" style="color: white; font-weight: bold; text-decoration: underline;">Zurück zur Levelauswahl</a>
+</div>
 
-<div id="question"></div>
-
-<ul id="answers"></ul>
-
-<button onclick="nextQuestion()">Next Question</button>
+<div class="container">
+    <h1>Frage: <span id="question-text">Lädt...</span></h1>
+    <div id="answers"></div>
+    <div id="feedback"></div>
+</div>
 
 <script>
-
-    let questions = [];
-    let currentQuestionIndex = 0;
-    let selectedAnswers = [];
-
+    // Minimaler Mock-Code für den Prototyp
     const params = new URLSearchParams(window.location.search);
-    const level = params.get("level") || 1;
+    const questionId = params.get("id") || 1;
 
-    fetch("/api/levels/" + level)
-    .then(response => response.json())
-    .then(data => {
-
-        questions = data;
-
-        showQuestion();
-
-    });
-
-    function showQuestion() {
-
-        const question = questions[currentQuestionIndex];
-
-        selectedAnswers = [];
-
-        document.getElementById("question").innerText = question.startText;
-
-        const answers = document.getElementById("answers");
-        answers.innerHTML = "";
-
-        fetch("/api/questions/" + question.id)
-        .then(response => response.json())
-        .then(detail => {
-
-            detail.answers.forEach(answer => {
-
-                const li = document.createElement("li");
-                li.innerText = answer.optionText;
-
-                li.style.cursor = "pointer";
-
-                li.onclick = function() {
-
-                    if (selectedAnswers.includes(answer.answerId)) {
-
-                        selectedAnswers = selectedAnswers.filter(id => id !== answer.answerId);
-                        li.style.background = "";
-
-                    } else {
-
-                        selectedAnswers.push(answer.answerId);
-                        li.style.background = "lightgreen";
-
-                    }
-
-                };
-
-                answers.appendChild(li);
-
-            });
-
+    fetch(`/api/questions/${questionId}`)
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("question-text").innerText = data.startText;
         });
-
-    }
-
-    function nextQuestion(){
-
-        currentQuestionIndex++;
-
-        if(currentQuestionIndex < questions.length){
-
-            showQuestion();
-
-        }else{
-
-            alert("Level beendet!");
-
-        }
-
-    }
-
 </script>
 
 </body>

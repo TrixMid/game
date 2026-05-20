@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Fragen verwalten</title>
@@ -13,11 +13,11 @@
 <body>
 <div id="menu">
     <ul>
-        <li><a href="/">Startseite</a></li>
-        <li><a href="/themes">Themen verwalten</a></li>
-        <li><a href="/teams">Teams verwalten</a></li>
-        <li><a href="/questionsets">Fragensätze verwalten</a></li>
-        <li><a href="/questions">Fragen verwalten</a></li>
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/themes">Themen</a></li>
+        <li><a href="/teams">Teams</a></li>
+        <li><a href="/questionsets">Fragensätze</a></li>
+        <li><a href="/questions">Fragen</a></li>
     </ul>
 </div>
 <h1>Fragen verwalten</h1>
@@ -41,14 +41,10 @@
         <td th:text="${q.questionSet.title}"></td>
         <td th:text="${q.questionType}"></td>
         <td th:text="${q.points}"></td>
+        <td th:text="${#strings.join(q.themes.![name], ', ')}"></td>
         <td>
-            <ul>
-                <li th:each="theme : ${q.themes}" th:text="${theme.name}"></li>
-            </ul>
-        </td>
-        <td>
-            <a th:if="${q.questionType.name() == 'MC' or q.questionType.name() == 'TF'}" th:href="@{/questions/{id}/mcanswers(id=${q.id})}">Antworten verwalten</a>
-            <a th:if="${q.questionType.name() == 'GAP'}" th:href="@{/questions/{id}/gapfields(id=${q.id})}">Lücken verwalten</a>
+            <a th:if="${q.questionType.name() == 'MC' or q.questionType.name() == 'TF'}" th:href="@{/questions/{id}/mcanswers(id=${q.id})}">Antworten</a>
+            <a th:if="${q.questionType.name() == 'GAP'}" th:href="@{/questions/{id}/gapfields(id=${q.id})}">Lücken</a>
         </td>
     </tr>
     </tbody>
@@ -58,15 +54,15 @@
 <form action="/questions" method="post" th:object="${question}">
     <div>
         <label for="startText">Fragetext:</label>
-        <textarea id="startText" th:field="*{startText}"></textarea>
+        <textarea id="startText" th:field="*{startText}" placeholder="Geben Sie hier den Fragetext ein"></textarea>
     </div>
     <div>
-        <label for="endText">Text am Ende:</label>
-        <textarea id="endText" th:field="*{endText}"></textarea>
+        <label for="endText">Text am Ende (optional):</label>
+        <textarea id="endText" th:field="*{endText}" placeholder="Text, der nach der Frage/Lücke erscheint"></textarea>
     </div>
     <div>
-        <label for="imageUrl">Bild-URL:</label>
-        <input type="text" id="imageUrl" th:field="*{imageUrl}">
+        <label for="imageUrl">Bild-URL (optional):</label>
+        <input type="text" id="imageUrl" th:field="*{imageUrl}" placeholder="URL zu einem begleitenden Bild">
     </div>
     <div>
         <label for="points">Punkte:</label>
