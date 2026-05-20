@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Antworten verwalten</title>
@@ -13,11 +13,11 @@
 <body>
 <div id="menu">
     <ul>
-        <li><a href="/">Startseite</a></li>
-        <li><a href="/themes">Themen verwalten</a></li>
-        <li><a href="/teams">Teams verwalten</a></li>
-        <li><a href="/questionsets">Fragensätze verwalten</a></li>
-        <li><a href="/questions">Fragen verwalten</a></li>
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/themes">Themen</a></li>
+        <li><a href="/teams">Teams</a></li>
+        <li><a href="/questionsets">Fragensätze</a></li>
+        <li><a href="/questions">Fragen</a></li>
     </ul>
 </div>
 <h1 th:text="'Antworten verwalten für Frage: ' + ${question.startText}"></h1>
@@ -45,7 +45,7 @@
 <form th:action="@{/questions/{id}/mcanswers(id=${question.id})}" method="post" th:object="${mcAnswer}">
     <div>
         <label for="optionText">Optionstext:</label>
-        <input type="text" id="optionText" th:field="*{optionText}">
+        <input type="text" id="optionText" th:field="*{optionText}" placeholder="Text der Antwortoption">
     </div>
     <div>
         <label for="isCorrect">Ist richtig:</label>
