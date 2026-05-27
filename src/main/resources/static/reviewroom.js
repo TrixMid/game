@@ -2,8 +2,8 @@ const params = new URLSearchParams(window.location.search);
 const sessionId = params.get("sessionId");
 const level = params.get("level") || "1";
 
-const ROOM_WIDTH = 2000;
-const ROOM_HEIGHT = window.innerHeight + 120;
+const ROOM_WIDTH = 2500;
+const ROOM_HEIGHT = Math.max(1500, window.innerHeight + 500);
 const PLAYER_SPEED = 300;
 
 let summaryShown = false;
@@ -166,7 +166,7 @@ function showSummaryScreen(summary) {
 
     summaryShown = true;
 
-    const title = sceneRef.add.text(ROOM_WIDTH / 2, 160, "ABSCHLUSS", {
+    const title = sceneRef.add.text(ROOM_WIDTH / 2, 108, "ABSCHLUSS", {
         fontFamily: "Arial Black, Arial, sans-serif",
         fontSize: "38px",
         color: "#f5f5f5",
@@ -174,13 +174,21 @@ function showSummaryScreen(summary) {
         strokeThickness: 6
     }).setOrigin(0.5).setDepth(20);
 
+    const medalLookup = {
+        'GOLD': 'GOLD',
+        'SILVER': 'SILBER',
+        'BRONZE': 'BRONZE',
+        'NONE': 'KEINE'
+    };
+    const localizedMedal = medalLookup[summary.medal] || summary.medal || 'KEINE';
+
     const text =
         "Team: " + (summary.playerName || "-") + "\n\n" +
         "Punkte: " + (summary.totalPoints ?? 0) + " / " + (summary.maxPoints ?? 0) + "\n\n" +
         "Score: " + (summary.scoreOutOf100 ?? 0) + " / 100\n\n" +
-        "Medaille: " + (summary.medal || "NONE");
+        "Medaille: " + localizedMedal;
 
-    const summaryText = sceneRef.add.text(ROOM_WIDTH / 2, 330, text, {
+    const summaryText = sceneRef.add.text(ROOM_WIDTH / 2, 213, text, {
         fontFamily: "Arial Black, Arial, sans-serif",
         fontSize: "30px",
         color: "#ffffff",
@@ -228,6 +236,14 @@ function drawReviewRoom() {
     });
 
     scene.add.image(ROOM_WIDTH / 2, 190, "board").setDepth(-9);
+
+    /* Uhr */
+    const clockX = ROOM_WIDTH / 2 + 260;
+    const clockY = 45;
+    scene.add.circle(clockX, clockY, 30, 0xffffff).setDepth(-8);
+    scene.add.circle(clockX, clockY, 30).setStrokeStyle(3, 0x444444).setDepth(-7);
+    scene.add.line(0, 0, clockX, clockY, clockX, clockY - 18, 0x444444).setLineWidth(3).setDepth(-6);
+    scene.add.line(0, 0, clockX, clockY, clockX + 12, clockY, 0x444444).setLineWidth(2).setDepth(-6);
 
     scene.add.text(28, 18, "ERGEBNIS / REVIEW", {
         fontFamily: "Arial Black, Arial, sans-serif",
