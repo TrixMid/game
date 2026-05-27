@@ -398,14 +398,17 @@ function saveGapAnswersFromOverlay() {
         const gapId = gaps[i].id;
         const existingIndex = currentGapAnswers.findIndex(a => a.gapId === gapId);
         const selectedOption = gaps[i].options.find(opt => opt.gapOptionId == selectedVal);
+
+        const optionText = selectedOption ? selectedOption.optionText : "";
+
         if (existingIndex >= 0) {
             currentGapAnswers[existingIndex].selectedOptionId = parseInt(selectedVal);
-            currentGapAnswers[existingIndex].userText = selectedOption.optionText;
+            currentGapAnswers[existingIndex].userText = optionText;
         } else {
             currentGapAnswers.push({
                 gapId: gapId,
                 selectedOptionId: parseInt(selectedVal),
-                userText: selectedOption.optionText
+                userText: optionText
             });
         }
     }
@@ -502,7 +505,7 @@ function drawQuestionRoom() {
     scene.add.image(ROOM_WIDTH / 2 - 120, 190, "board").setDepth(-9).setScale(uiScale);
 
     /* Uhr */
-    const clockX = 1510;
+    const clockX = ROOM_WIDTH / 2 + 260;
     const clockY = 45;
     scene.add.circle(clockX, clockY, 30, 0xffffff).setDepth(-8);
     scene.add.circle(clockX, clockY, 30).setStrokeStyle(3, 0x444444).setDepth(-7);
