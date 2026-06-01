@@ -223,7 +223,7 @@ function buildQuestion(question) {
 
 function createComputerDesk() {
     const pos = { x: ROOM_WIDTH / 2, y: 590 };
-    computerDesk = sceneRef.add.image(pos.x, pos.y, "computerDesk").setDepth(2);
+    computerDesk = sceneRef.add.image(pos.x, pos.y, "computerDesk").setDepth(2).setOrigin(0.5);
     sceneRef.physics.add.existing(computerDesk, true);
 
     const hint = sceneRef.add.text(pos.x, pos.y - 70, "Drücke E", {
@@ -232,7 +232,7 @@ function createComputerDesk() {
         color: "#ffffff",
         stroke: "#000000",
         strokeThickness: 3
-    }).setOrigin(0.5).setDepth(3);
+    }).setOrigin(0.5).setDepth(3).setVisible(false);
     computerDesk.hintText = hint;
 }
 
@@ -241,6 +241,10 @@ function handleGapInteraction() {
     const dx = Math.abs(player.x - computerDesk.x);
     const dy = Math.abs(player.y - computerDesk.y);
     const isNear = dx < 210 * uiScale && dy < 80 * uiScale;
+
+    if (computerDesk.hintText) {
+        computerDesk.hintText.setVisible(isNear);
+    }
 
     if (isNear && Phaser.Input.Keyboard.JustDown(keyE)) {
         showGapOverlay();
@@ -492,17 +496,19 @@ function drawQuestionRoom() {
     /* Deckenleiste */
     scene.add.rectangle(ROOM_WIDTH / 2, 26, ROOM_WIDTH, 52, 0xe7dfd1).setDepth(-18);
 
+    const centerX = ROOM_WIDTH / 2;
+
     /* Fenster */
     const windowY = 160;
-    [180, 340, 1660].forEach(x => {
+    [180, 340, 2160, 2320].forEach(x => {
         scene.add.image(x, windowY, "window").setDepth(-10).setScale(uiScale);
     });
 
-    /* Tafel weiter nach links */
-    scene.add.image(ROOM_WIDTH / 2 - 120, 190, "board").setDepth(-9).setScale(uiScale);
+    /* Tafel zentriert */
+    scene.add.image(centerX, 190, "board").setDepth(-9).setScale(uiScale).setOrigin(0.5);
 
     /* Uhr */
-    const clockX = 1510;
+    const clockX = centerX + 260;
     const clockY = 45;
     scene.add.circle(clockX, clockY, 30, 0xffffff).setDepth(-8);
     scene.add.circle(clockX, clockY, 30).setStrokeStyle(3, 0x444444).setDepth(-7);
@@ -510,7 +516,7 @@ function drawQuestionRoom() {
     scene.add.line(0, 0, clockX, clockY, clockX + 12, clockY, 0x444444).setLineWidth(2).setDepth(-6);
 
     /* Lehrertisch */
-    scene.add.image(ROOM_WIDTH / 2 - 120, 365, "teacherDesk").setDepth(1).setScale(uiScale);
+    scene.add.image(centerX, 365, "teacherDesk").setDepth(1).setScale(uiScale).setOrigin(0.5);
 
     scene.add.text(20, 56, `Level ${level} - Frage ${currentQuestionIndex + 1}${questions.length ? " / " + questions.length : ""}`, {
         fontFamily: "Arial, sans-serif",
@@ -530,7 +536,7 @@ function createBoardQuestion(question) {
     }
 
     const boardText = sceneRef.add.text(
-        ROOM_WIDTH / 2 - 120,
+        ROOM_WIDTH / 2,
         205,
         text,
         {
@@ -547,18 +553,19 @@ function createBoardQuestion(question) {
 }
 
 function createAnswerTables(answers) {
+    const centerX = ROOM_WIDTH / 2;
     const positions = [
-        { x: 520, y: 590 },
-        { x: 1480, y: 590 },
-        { x: 520, y: 820 },
-        { x: 1480, y: 820 },
-        { x: 520, y: 1050 },
-        { x: 1480, y: 1050 }
+        { x: centerX - 480, y: 590 },
+        { x: centerX + 480, y: 590 },
+        { x: centerX - 480, y: 820 },
+        { x: centerX + 480, y: 820 },
+        { x: centerX - 480, y: 1050 },
+        { x: centerX + 480, y: 1050 }
     ];
 
     answers.forEach((answer, index) => {
         const pos = positions[index] || {
-            x: 520 + (index % 2) * 960,
+            x: centerX - 480 + (index % 2) * 960,
             y: 590 + Math.floor(index / 2) * 230
         };
 
@@ -657,7 +664,7 @@ function showBoardMessage(message) {
     createPlayer.call(sceneRef);
 
     const msg = sceneRef.add.text(
-        ROOM_WIDTH / 2 - 120,
+        ROOM_WIDTH / 2,
         205,
         message,
         {
@@ -707,7 +714,7 @@ async function saveCurrentMcAnswer() {
     const selectedAnswerIds = getSelectedAnswerIds();
 
     if (selectedAnswerIds.length === 0) {
-        alert("Bitte wähle eine Antwort aus.");
+        alert("Bitte wähle mindestens eine Antwort aus.");
         return false;
     }
 
@@ -783,7 +790,7 @@ async function saveCurrentAnswer() {
 ========================= */
 
 function createPlayer() {
-    player = sceneRef.physics.add.sprite(ROOM_WIDTH / 2, ROOM_HEIGHT - 700, "nerdPlayer");
+    player = sceneRef.physics.add.sprite(ROOM_WIDTH / 2, 500, "nerdPlayer");
     player.setScale(uiScale);
     player.setCollideWorldBounds(true);
     player.setDepth(5);
