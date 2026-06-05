@@ -35,7 +35,9 @@
     <tr th:each="ans : ${mcAnswers}">
         <td th:text="${ans.id}"></td>
         <td th:text="${ans.optionText}"></td>
-        <td th:text="${ans.isCorrect}"></td>
+        <td>
+            <span class="badge" th:classappend="${ans.isCorrect} ? 'badge-success' : 'badge-info'" th:text="${ans.isCorrect} ? 'Richtig' : 'Falsch'"></span>
+        </td>
         <td th:text="${ans.optionOrder}"></td>
     </tr>
     </tbody>
