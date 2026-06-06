@@ -1,22 +1,35 @@
+:root {
+    --primary-color: #1e293b;
+    --secondary-color: #18bc9c;
+    --secondary-hover: #128f76;
+    --background-color: #f4f7f6;
+    --text-color: #333;
+    --white: #ffffff;
+    --border-color: #eee;
+    --shadow: 0 4px 12px rgba(0,0,0,0.1);
+    --radius-large: 12px;
+    --radius-small: 8px;
+}
+
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     line-height: 1.6;
-    color: #333;
+    color: var(--text-color);
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px;
-    background-color: #f4f7f6;
+    background-color: var(--background-color);
 }
 
 h1, h2 {
-    color: #2c3e50;
+    color: var(--primary-color);
 }
 
 #menu {
-    background-color: #2c3e50;
+    background-color: var(--primary-color);
     padding: 10px 0;
     margin-bottom: 30px;
-    border-radius: 8px;
+    border-radius: var(--radius-small);
 }
 
 #menu ul {
@@ -32,47 +45,51 @@ h1, h2 {
 }
 
 #menu a {
-    color: white;
+    color: var(--white);
     text-decoration: none;
     font-weight: bold;
     transition: color 0.3s;
 }
 
 #menu a:hover {
-    color: #18bc9c;
+    color: var(--secondary-color);
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
-    background-color: white;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    border-radius: 8px;
+    background-color: var(--white);
+    box-shadow: var(--shadow);
+    border-radius: var(--radius-large);
     overflow: hidden;
 }
 
 th, td {
     text-align: left;
-    padding: 12px 15px;
-    border-bottom: 1px solid #ddd;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-color);
 }
 
 th {
     background-color: #34495e;
-    color: white;
+    color: var(--white);
     font-weight: bold;
 }
 
+tr:last-child td {
+    border-bottom: none;
+}
+
 tr:hover {
-    background-color: #f1f1f1;
+    background-color: #f8f9fa;
 }
 
 form {
-    background-color: white;
+    background-color: var(--white);
     padding: 25px;
-    border-radius: 8px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border-radius: var(--radius-large);
+    box-shadow: var(--shadow);
     margin-top: 30px;
 }
 
@@ -102,11 +119,11 @@ input[type="checkbox"] {
 }
 
 button {
-    background-color: #18bc9c;
-    color: white;
+    background-color: var(--secondary-color);
+    color: var(--white);
     padding: 12px 24px;
     border: none;
-    border-radius: 4px;
+    border-radius: var(--radius-small);
     cursor: pointer;
     font-size: 16px;
     font-weight: bold;
@@ -114,5 +131,31 @@ button {
 }
 
 button:hover {
-    background-color: #128f76;
+    background-color: var(--secondary-hover);
+}
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    font-weight: bold;
+}
+
+.badge-success {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.badge-info {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.action-link {
+    color: #3498db;
+    text-decoration: none;
+}
+
+.action-link:hover {
+    text-decoration: underline;
 }
