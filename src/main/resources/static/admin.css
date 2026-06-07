@@ -47,15 +47,15 @@ table {
     border-collapse: collapse;
     margin-top: 20px;
     background-color: white;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border-radius: 12px;
     overflow: hidden;
 }
 
 th, td {
     text-align: left;
-    padding: 12px 15px;
-    border-bottom: 1px solid #ddd;
+    padding: 14px 18px;
+    border-bottom: 1px solid #eee;
 }
 
 th {
@@ -65,14 +65,14 @@ th {
 }
 
 tr:hover {
-    background-color: #f1f1f1;
+    background-color: #f8f9fa;
 }
 
 form {
     background-color: white;
     padding: 25px;
-    border-radius: 8px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
     margin-top: 30px;
 }
 
@@ -82,8 +82,9 @@ form div {
 
 label {
     display: block;
-    margin-bottom: 5px;
+    margin-bottom: 8px;
     font-weight: bold;
+    color: #2c3e50;
 }
 
 input[type="text"],
@@ -91,14 +92,25 @@ input[type="number"],
 select,
 textarea {
     width: 100%;
-    padding: 10px;
+    padding: 12px;
     border: 1px solid #ccc;
-    border-radius: 4px;
+    border-radius: 8px;
     box-sizing: border-box;
+    font-size: 15px;
+    transition: border-color 0.3s;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus,
+textarea:focus {
+    border-color: #18bc9c;
+    outline: none;
 }
 
 input[type="checkbox"] {
     width: auto;
+    margin-right: 10px;
 }
 
 button {
@@ -106,13 +118,44 @@ button {
     color: white;
     padding: 12px 24px;
     border: none;
-    border-radius: 4px;
+    border-radius: 8px;
     cursor: pointer;
     font-size: 16px;
     font-weight: bold;
-    transition: background-color 0.3s;
+    transition: background-color 0.3s, transform 0.1s;
 }
 
 button:hover {
     background-color: #128f76;
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+.action-link {
+    color: #3498db;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.action-link:hover {
+    text-decoration: underline;
+}
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.badge-info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+
+.badge-success {
+    background-color: #d4edda;
+    color: #155724;
 }
