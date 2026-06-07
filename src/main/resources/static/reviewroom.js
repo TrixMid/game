@@ -2,8 +2,8 @@ const params = new URLSearchParams(window.location.search);
 const sessionId = params.get("sessionId");
 const level = params.get("level") || "1";
 
-const ROOM_WIDTH = 2000;
-const ROOM_HEIGHT = window.innerHeight + 120;
+const ROOM_WIDTH = 2500;
+const ROOM_HEIGHT = Math.max(1100, window.innerHeight + 160);
 const PLAYER_SPEED = 300;
 
 let summaryShown = false;
@@ -166,7 +166,9 @@ function showSummaryScreen(summary) {
 
     summaryShown = true;
 
-    const title = sceneRef.add.text(ROOM_WIDTH / 2, 160, "ABSCHLUSS", {
+    const centerX = ROOM_WIDTH / 2;
+
+    const title = sceneRef.add.text(centerX, 108, "ABSCHLUSS", {
         fontFamily: "Arial Black, Arial, sans-serif",
         fontSize: "38px",
         color: "#f5f5f5",
@@ -174,21 +176,31 @@ function showSummaryScreen(summary) {
         strokeThickness: 6
     }).setOrigin(0.5).setDepth(20);
 
-    const text =
-        "Team: " + (summary.playerName || "-") + "\n\n" +
-        "Punkte: " + (summary.totalPoints ?? 0) + " / " + (summary.maxPoints ?? 0) + "\n\n" +
-        "Score: " + (summary.scoreOutOf100 ?? 0) + " / 100\n\n" +
-        "Medaille: " + (summary.medal || "NONE");
+    const medalNames = {
+        'GOLD': 'GOLD',
+        'SILVER': 'SILBER',
+        'BRONZE': 'BRONZE',
+        'NONE': 'KEINE'
+    };
+    const medalText = medalNames[summary.medal] || summary.medal || 'KEINE';
 
-    const summaryText = sceneRef.add.text(ROOM_WIDTH / 2, 330, text, {
+    const text =
+        "Team: " + (summary.playerName || "-") + "\n" +
+        "Punkte: " + (summary.totalPoints ?? 0) + " / " + (summary.maxPoints ?? 0) + "\n" +
+        "Score: " + (summary.scoreOutOf100 ?? 0) + " / 100\n" +
+        "Medaille: " + medalText;
+
+    const summaryText = sceneRef.add.text(centerX, 213, text, {
         fontFamily: "Arial Black, Arial, sans-serif",
         fontSize: "30px",
         color: "#ffffff",
         align: "center",
         stroke: "#111111",
         strokeThickness: 5,
-        lineSpacing: 12
+        lineSpacing: 8
     }).setOrigin(0.5).setDepth(20);
+
+    fitTextToBox(summaryText, 760, 180, 30, 16);
 
     createNextDoor();
 
@@ -211,9 +223,10 @@ function loadSummary() {
 
 function drawReviewRoom() {
     const scene = sceneRef || this;
+    const centerX = ROOM_WIDTH / 2;
 
-    scene.add.rectangle(ROOM_WIDTH / 2, 170, ROOM_WIDTH, 340, 0xf4efe6).setDepth(-20);
-    scene.add.rectangle(ROOM_WIDTH / 2, ROOM_HEIGHT - 210, ROOM_WIDTH, 520, 0xc7925b).setDepth(-20);
+    scene.add.rectangle(centerX, 170, ROOM_WIDTH, 340, 0xf4efe6).setDepth(-20);
+    scene.add.rectangle(centerX, ROOM_HEIGHT - 210, ROOM_WIDTH, 520, 0xc7925b).setDepth(-20);
 
     for (let y = 360; y < ROOM_HEIGHT; y += 64) {
         for (let x = 0; x < ROOM_WIDTH; x += 64) {
@@ -221,13 +234,13 @@ function drawReviewRoom() {
         }
     }
 
-    scene.add.rectangle(ROOM_WIDTH / 2, 26, ROOM_WIDTH, 52, 0xe7dfd1).setDepth(-18);
+    scene.add.rectangle(centerX, 26, ROOM_WIDTH, 52, 0xe7dfd1).setDepth(-18);
 
-    [180, 340, 1660].forEach(x => {
+    [180, 340, 2160, 2320].forEach(x => {
         scene.add.image(x, 160, "window").setDepth(-10);
     });
 
-    scene.add.image(ROOM_WIDTH / 2, 190, "board").setDepth(-9);
+    scene.add.image(centerX, 190, "board").setOrigin(0.5).setDepth(-9);
 
     scene.add.text(28, 18, "ERGEBNIS / REVIEW", {
         fontFamily: "Arial Black, Arial, sans-serif",
@@ -245,7 +258,7 @@ function drawReviewRoom() {
         strokeThickness: 4
     }).setScrollFactor(0).setDepth(100);
 
-    scene.add.image(ROOM_WIDTH / 2, 365, "teacherDesk").setDepth(1);
+    scene.add.image(centerX, 365, "teacherDesk").setOrigin(0.5).setDepth(1);
 }
 
 function createBoardQuestion(reviewQuestion) {
@@ -269,20 +282,17 @@ function createBoardQuestion(reviewQuestion) {
 }
 
 function createReviewTables(answers) {
-    const positions = [
-        { x: 520, y: 590 },
-        { x: 1480, y: 590 },
-        { x: 520, y: 820 },
-        { x: 1480, y: 820 },
-        { x: 520, y: 1050 },
-        { x: 1480, y: 1050 }
-    ];
+    const centerX = ROOM_WIDTH / 2;
+    const columnOffset = 480;
+    const rowStart = 590;
+    const rowSpacing = 230;
 
     answers.forEach((answer, index) => {
-        const pos = positions[index] || {
-            x: 520 + (index % 2) * 960,
-            y: 590 + Math.floor(index / 2) * 230
-        };
+        const col = index % 2;
+        const row = Math.floor(index / 2);
+
+        const posX = col === 0 ? centerX - columnOffset : centerX + columnOffset;
+        const posY = rowStart + row * rowSpacing;
 
         let texture = "answerDesk";
 
@@ -294,12 +304,12 @@ function createReviewTables(answers) {
             texture = "answerDeskWrong";
         }
 
-        const desk = sceneRef.add.image(pos.x, pos.y, texture).setDepth(2);
+        const desk = sceneRef.add.image(posX, posY, texture).setDepth(2);
         tables.push(desk);
 
         const answerText = sceneRef.add.text(
-            pos.x,
-            pos.y - 6,
+            posX,
+            posY - 6,
             answer.optionText || "",
             {
                 fontFamily: "Arial, sans-serif",
@@ -330,7 +340,7 @@ function createPointsInfo(reviewQuestion) {
 }
 
 function createNextDoor() {
-    const doorX = 1860;
+    const doorX = ROOM_WIDTH - 140;
     const doorY = 230;
 
     nextDoor = sceneRef.add.image(doorX, doorY, "doorClosed").setDepth(2);
