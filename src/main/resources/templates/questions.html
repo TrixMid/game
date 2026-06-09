@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Fragen verwalten</title>
@@ -39,16 +39,14 @@
         <td th:text="${q.id}"></td>
         <td th:text="${q.startText}"></td>
         <td th:text="${q.questionSet.title}"></td>
-        <td th:text="${q.questionType}"></td>
+        <td><span class="badge badge-info" th:text="${q.questionType}"></span></td>
         <td th:text="${q.points}"></td>
         <td>
-            <ul>
-                <li th:each="theme : ${q.themes}" th:text="${theme.name}"></li>
-            </ul>
+            <span th:text="${#strings.join(q.themes.![name], ', ')}"></span>
         </td>
         <td>
-            <a th:if="${q.questionType.name() == 'MC' or q.questionType.name() == 'TF'}" th:href="@{/questions/{id}/mcanswers(id=${q.id})}">Antworten verwalten</a>
-            <a th:if="${q.questionType.name() == 'GAP'}" th:href="@{/questions/{id}/gapfields(id=${q.id})}">Lücken verwalten</a>
+            <a class="action-link" th:if="${q.questionType.name() == 'MC' or q.questionType.name() == 'TF'}" th:href="@{/questions/{id}/mcanswers(id=${q.id})}">Antworten verwalten</a>
+            <a class="action-link" th:if="${q.questionType.name() == 'GAP'}" th:href="@{/questions/{id}/gapfields(id=${q.id})}">Lücken verwalten</a>
         </td>
     </tr>
     </tbody>
@@ -58,19 +56,19 @@
 <form action="/questions" method="post" th:object="${question}">
     <div>
         <label for="startText">Fragetext:</label>
-        <textarea id="startText" th:field="*{startText}"></textarea>
+        <textarea id="startText" th:field="*{startText}" placeholder="Fragetext hier eingeben..." required></textarea>
     </div>
     <div>
-        <label for="endText">Text am Ende:</label>
-        <textarea id="endText" th:field="*{endText}"></textarea>
+        <label for="endText">Text am Ende (optional für Lückentext):</label>
+        <textarea id="endText" th:field="*{endText}" placeholder="Text nach der letzten Lücke"></textarea>
     </div>
     <div>
-        <label for="imageUrl">Bild-URL:</label>
-        <input type="text" id="imageUrl" th:field="*{imageUrl}">
+        <label for="imageUrl">Bild-URL (optional):</label>
+        <input type="text" id="imageUrl" th:field="*{imageUrl}" placeholder="https://example.com/image.png">
     </div>
     <div>
         <label for="points">Punkte:</label>
-        <input type="number" id="points" th:field="*{points}">
+        <input type="number" id="points" th:field="*{points}" min="0">
     </div>
     <div>
         <label for="allowsMultiple">Mehrere Antworten erlauben:</label>
@@ -105,7 +103,7 @@
             if (document.activeElement.tagName.toLowerCase() !== 'input' && document.activeElement.tagName.toLowerCase() !== 'textarea') {
                 event.preventDefault();
                 var menu = document.getElementById('menu');
-                if (menu.style.display === 'none') {
+                if (menu.style.display === 'none' || menu.style.display === '') {
                     menu.style.display = 'block';
                 } else {
                     menu.style.display = 'none';
