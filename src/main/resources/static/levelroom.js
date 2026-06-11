@@ -232,7 +232,7 @@ function createComputerDesk() {
         color: "#ffffff",
         stroke: "#000000",
         strokeThickness: 3
-    }).setOrigin(0.5).setDepth(3);
+    }).setOrigin(0.5).setDepth(3).setVisible(false);
     computerDesk.hintText = hint;
 }
 
@@ -241,6 +241,10 @@ function handleGapInteraction() {
     const dx = Math.abs(player.x - computerDesk.x);
     const dy = Math.abs(player.y - computerDesk.y);
     const isNear = dx < 210 * uiScale && dy < 80 * uiScale;
+
+    if (computerDesk.hintText) {
+        computerDesk.hintText.setVisible(isNear);
+    }
 
     if (isNear && Phaser.Input.Keyboard.JustDown(keyE)) {
         showGapOverlay();
@@ -398,6 +402,12 @@ function saveGapAnswersFromOverlay() {
         const gapId = gaps[i].id;
         const existingIndex = currentGapAnswers.findIndex(a => a.gapId === gapId);
         const selectedOption = gaps[i].options.find(opt => opt.gapOptionId == selectedVal);
+
+        if (!selectedOption) {
+            alert("Ungültige Auswahl.");
+            return;
+        }
+
         if (existingIndex >= 0) {
             currentGapAnswers[existingIndex].selectedOptionId = parseInt(selectedVal);
             currentGapAnswers[existingIndex].userText = selectedOption.optionText;
@@ -436,8 +446,8 @@ function updateBoardWithGapAnswers() {
     if (oldBoard) oldBoard.destroy();
 
     const newText = sceneRef.add.text(
-        ROOM_WIDTH / 2 - 120,
-        190,
+        ROOM_WIDTH / 2,
+        205,
         fullText,
         {
             fontFamily: "Arial Black, Arial, sans-serif",
@@ -494,23 +504,25 @@ function drawQuestionRoom() {
 
     /* Fenster */
     const windowY = 160;
-    [180, 340, 1660].forEach(x => {
+    [180, 340, 2160, 2320].forEach(x => {
         scene.add.image(x, windowY, "window").setDepth(-10).setScale(uiScale);
     });
 
-    /* Tafel weiter nach links */
-    scene.add.image(ROOM_WIDTH / 2 - 120, 190, "board").setDepth(-9).setScale(uiScale);
+    const centerX = ROOM_WIDTH / 2;
+
+    /* Tafel zentriert */
+    scene.add.image(centerX, 190, "board").setDepth(-9).setScale(uiScale);
 
     /* Uhr */
-    const clockX = 1510;
+    const clockX = centerX + 260;
     const clockY = 45;
     scene.add.circle(clockX, clockY, 30, 0xffffff).setDepth(-8);
     scene.add.circle(clockX, clockY, 30).setStrokeStyle(3, 0x444444).setDepth(-7);
     scene.add.line(0, 0, clockX, clockY, clockX, clockY - 18, 0x444444).setLineWidth(3).setDepth(-6);
     scene.add.line(0, 0, clockX, clockY, clockX + 12, clockY, 0x444444).setLineWidth(2).setDepth(-6);
 
-    /* Lehrertisch */
-    scene.add.image(ROOM_WIDTH / 2 - 120, 365, "teacherDesk").setDepth(1).setScale(uiScale);
+    /* Lehrertisch zentriert */
+    scene.add.image(centerX, 365, "teacherDesk").setDepth(1).setScale(uiScale);
 
     scene.add.text(20, 56, `Level ${level} - Frage ${currentQuestionIndex + 1}${questions.length ? " / " + questions.length : ""}`, {
         fontFamily: "Arial, sans-serif",
@@ -530,7 +542,7 @@ function createBoardQuestion(question) {
     }
 
     const boardText = sceneRef.add.text(
-        ROOM_WIDTH / 2 - 120,
+        ROOM_WIDTH / 2,
         205,
         text,
         {
@@ -547,18 +559,19 @@ function createBoardQuestion(question) {
 }
 
 function createAnswerTables(answers) {
+    const centerX = ROOM_WIDTH / 2;
     const positions = [
-        { x: 520, y: 590 },
-        { x: 1480, y: 590 },
-        { x: 520, y: 820 },
-        { x: 1480, y: 820 },
-        { x: 520, y: 1050 },
-        { x: 1480, y: 1050 }
+        { x: centerX - 480, y: 590 },
+        { x: centerX + 480, y: 590 },
+        { x: centerX - 480, y: 820 },
+        { x: centerX + 480, y: 820 },
+        { x: centerX - 480, y: 1050 },
+        { x: centerX + 480, y: 1050 }
     ];
 
     answers.forEach((answer, index) => {
         const pos = positions[index] || {
-            x: 520 + (index % 2) * 960,
+            x: centerX - 480 + (index % 2) * 960,
             y: 590 + Math.floor(index / 2) * 230
         };
 
@@ -657,7 +670,7 @@ function showBoardMessage(message) {
     createPlayer.call(sceneRef);
 
     const msg = sceneRef.add.text(
-        ROOM_WIDTH / 2 - 120,
+        ROOM_WIDTH / 2,
         205,
         message,
         {
@@ -783,7 +796,7 @@ async function saveCurrentAnswer() {
 ========================= */
 
 function createPlayer() {
-    player = sceneRef.physics.add.sprite(ROOM_WIDTH / 2, ROOM_HEIGHT - 700, "nerdPlayer");
+    player = sceneRef.physics.add.sprite(ROOM_WIDTH / 2, 500, "nerdPlayer");
     player.setScale(uiScale);
     player.setCollideWorldBounds(true);
     player.setDepth(5);
