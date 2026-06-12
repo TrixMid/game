@@ -435,8 +435,9 @@ function updateBoardWithGapAnswers() {
     const oldBoard = sceneRef.children.getByName("boardText");
     if (oldBoard) oldBoard.destroy();
 
+    const boardX = ROOM_WIDTH / 2;
     const newText = sceneRef.add.text(
-        ROOM_WIDTH / 2 - 120,
+        boardX,
         190,
         fullText,
         {
@@ -494,23 +495,24 @@ function drawQuestionRoom() {
 
     /* Fenster */
     const windowY = 160;
-    [180, 340, 1660].forEach(x => {
+    [180, 340, 2160, 2320].forEach(x => {
         scene.add.image(x, windowY, "window").setDepth(-10).setScale(uiScale);
     });
 
-    /* Tafel weiter nach links */
-    scene.add.image(ROOM_WIDTH / 2 - 120, 190, "board").setDepth(-9).setScale(uiScale);
+    /* Tafel zentriert */
+    const boardX = ROOM_WIDTH / 2;
+    scene.add.image(boardX, 190, "board").setDepth(-9).setScale(uiScale);
 
-    /* Uhr */
-    const clockX = 1510;
+    /* Uhr relativ zur Tafel */
+    const clockX = boardX + 260;
     const clockY = 45;
     scene.add.circle(clockX, clockY, 30, 0xffffff).setDepth(-8);
     scene.add.circle(clockX, clockY, 30).setStrokeStyle(3, 0x444444).setDepth(-7);
     scene.add.line(0, 0, clockX, clockY, clockX, clockY - 18, 0x444444).setLineWidth(3).setDepth(-6);
     scene.add.line(0, 0, clockX, clockY, clockX + 12, clockY, 0x444444).setLineWidth(2).setDepth(-6);
 
-    /* Lehrertisch */
-    scene.add.image(ROOM_WIDTH / 2 - 120, 365, "teacherDesk").setDepth(1).setScale(uiScale);
+    /* Lehrertisch zentriert */
+    scene.add.image(ROOM_WIDTH / 2, 365, "teacherDesk").setDepth(1).setScale(uiScale);
 
     scene.add.text(20, 56, `Level ${level} - Frage ${currentQuestionIndex + 1}${questions.length ? " / " + questions.length : ""}`, {
         fontFamily: "Arial, sans-serif",
@@ -529,8 +531,9 @@ function createBoardQuestion(question) {
         text = question?.startText || "Keine Frage vorhanden.";
     }
 
+    const boardX = ROOM_WIDTH / 2;
     const boardText = sceneRef.add.text(
-        ROOM_WIDTH / 2 - 120,
+        boardX,
         205,
         text,
         {
@@ -547,18 +550,19 @@ function createBoardQuestion(question) {
 }
 
 function createAnswerTables(answers) {
+    const centerX = ROOM_WIDTH / 2;
     const positions = [
-        { x: 520, y: 590 },
-        { x: 1480, y: 590 },
-        { x: 520, y: 820 },
-        { x: 1480, y: 820 },
-        { x: 520, y: 1050 },
-        { x: 1480, y: 1050 }
+        { x: centerX - 480, y: 590 },
+        { x: centerX + 480, y: 590 },
+        { x: centerX - 480, y: 820 },
+        { x: centerX + 480, y: 820 },
+        { x: centerX - 480, y: 1050 },
+        { x: centerX + 480, y: 1050 }
     ];
 
     answers.forEach((answer, index) => {
         const pos = positions[index] || {
-            x: 520 + (index % 2) * 960,
+            x: (centerX - 480) + (index % 2) * 960,
             y: 590 + Math.floor(index / 2) * 230
         };
 
@@ -612,7 +616,7 @@ function handleTableSelection() {
 }
 
 function createNextDoor() {
-    const doorX = 1860;
+    const doorX = ROOM_WIDTH - 140;
     const doorY = 230;
 
     nextDoor = sceneRef.add.image(doorX, doorY, "doorClosed").setDepth(2).setScale(uiScale);
@@ -656,8 +660,9 @@ function showBoardMessage(message) {
     drawQuestionRoom.call(sceneRef);
     createPlayer.call(sceneRef);
 
+    const boardX = ROOM_WIDTH / 2;
     const msg = sceneRef.add.text(
-        ROOM_WIDTH / 2 - 120,
+        boardX,
         205,
         message,
         {
