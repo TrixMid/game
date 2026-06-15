@@ -39,7 +39,7 @@
         <td th:text="${gap.textBefore}"></td>
         <td th:text="${gap.textAfter}"></td>
         <td>
-            <a th:href="@{/questions/{qId}/gapfields/{gfId}/gapoptions(qId=${question.id}, gfId=${gap.id})}">Optionen verwalten</a>
+            <a class="action-link" th:href="@{/questions/{qId}/gapfields/{gfId}/gapoptions(qId=${question.id}, gfId=${gap.id})}">Optionen verwalten</a>
         </td>
     </tr>
     </tbody>
