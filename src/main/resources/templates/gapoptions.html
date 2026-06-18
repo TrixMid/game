@@ -20,43 +20,40 @@
         <li><a href="/questions">Fragen verwalten</a></li>
     </ul>
 </div>
-<h1 th:text="'Lückenoptionen verwalten für Lückenfeld: ' + ${gapField.id}"></h1>
-<h2>Vorhandene Lückenoptionen</h2>
+<h1 th:text="'Optionen verwalten für Lücke: ' + ${gapField.textBefore} + ' ___ ' + ${gapField.textAfter}"></h1>
+<h2>Vorhandene Optionen</h2>
 <table>
     <thead>
     <tr>
         <th>ID</th>
         <th>Optionstext</th>
         <th>Ist richtig</th>
-        <th>Reihenfolge</th>
     </tr>
     </thead>
     <tbody>
     <tr th:each="opt : ${gapOptions}">
         <td th:text="${opt.id}"></td>
         <td th:text="${opt.optionText}"></td>
-        <td th:text="${opt.isCorrect}"></td>
-        <td th:text="${opt.optionOrder}"></td>
+        <td>
+            <span th:class="${opt.isCorrect} ? 'badge badge-success' : 'badge badge-info'"
+                  th:text="${opt.isCorrect} ? 'JA' : 'NEIN'"></span>
+        </td>
     </tr>
     </tbody>
 </table>
 
-<h2>Neue Lückenoption hinzufügen</h2>
-<form th:action="@{/questions/{qId}/gapfields/{gfId}/gapoptions(qId=${questionId}, gfId=${gapField.id})}" method="post" th:object="${gapOption}">
+<h2>Neue Option hinzufügen</h2>
+<form th:action="@{/questions/{qId}/gapfields/{gfId}/gapoptions(qId=${question.id}, gfId=${gapField.id})}" method="post" th:object="${gapOption}">
     <div>
         <label for="optionText">Optionstext:</label>
-        <input type="text" id="optionText" th:field="*{optionText}">
+        <input type="text" id="optionText" th:field="*{optionText}" placeholder="Optionstext eingeben">
     </div>
     <div>
         <label for="isCorrect">Ist richtig:</label>
         <input type="checkbox" id="isCorrect" th:field="*{isCorrect}">
     </div>
     <div>
-        <label for="optionOrder">Reihenfolge:</label>
-        <input type="number" id="optionOrder" th:field="*{optionOrder}">
-    </div>
-    <div>
-        <button type="submit">Lückenoption hinzufügen</button>
+        <button type="submit">Option hinzufügen</button>
     </div>
 </form>
 
@@ -66,7 +63,7 @@
             if (document.activeElement.tagName.toLowerCase() !== 'input' && document.activeElement.tagName.toLowerCase() !== 'textarea') {
                 event.preventDefault();
                 var menu = document.getElementById('menu');
-                if (menu.style.display === 'none') {
+                if (menu.style.display === 'none' || menu.style.display === '') {
                     menu.style.display = 'block';
                 } else {
                     menu.style.display = 'none';
