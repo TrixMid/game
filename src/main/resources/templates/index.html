@@ -2,23 +2,43 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Quizspiel-Admin</title>
+    <title>Quizspiel - Administrator Dashboard</title>
     <link rel="stylesheet" th:href="@{/admin.css}">
     <style>
         #menu {
             display: none;
         }
+        .welcome-card {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-top: 40px;
+        }
+        .hint {
+            color: #64748b;
+            margin-top: 20px;
+            font-style: italic;
+        }
     </style>
 </head>
 <body>
-<h1>Quizspiel-Admin</h1>
+<h1>Quizspiel - Administrator Dashboard</h1>
 <div id="menu">
     <ul>
+        <li><a href="/">Startseite</a></li>
         <li><a href="/themes">Themen verwalten</a></li>
         <li><a href="/teams">Teams verwalten</a></li>
         <li><a href="/questionsets">Fragensätze verwalten</a></li>
         <li><a href="/questions">Fragen verwalten</a></li>
     </ul>
+</div>
+
+<div class="welcome-card">
+    <h2>Willkommen im Administrationsbereich</h2>
+    <p>Hier können Sie alle Inhalte des Quizspiels verwalten.</p>
+    <p class="hint">Drücken Sie <strong>Strg + P</strong>, um das Navigationsmenü anzuzeigen.</p>
 </div>
 
 <script>
@@ -27,7 +47,7 @@
             if (document.activeElement.tagName.toLowerCase() !== 'input' && document.activeElement.tagName.toLowerCase() !== 'textarea') {
                 event.preventDefault();
                 var menu = document.getElementById('menu');
-                if (menu.style.display === 'none') {
+                if (menu.style.display === 'none' || menu.style.display === '') {
                     menu.style.display = 'block';
                 } else {
                     menu.style.display = 'none';
