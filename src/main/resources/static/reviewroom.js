@@ -2,8 +2,8 @@ const params = new URLSearchParams(window.location.search);
 const sessionId = params.get("sessionId");
 const level = params.get("level") || "1";
 
-const ROOM_WIDTH = 2000;
-const ROOM_HEIGHT = window.innerHeight + 120;
+const ROOM_WIDTH = 2500;
+const ROOM_HEIGHT = Math.max(1100, window.innerHeight + 160);
 const PLAYER_SPEED = 300;
 
 let summaryShown = false;
@@ -166,7 +166,15 @@ function showSummaryScreen(summary) {
 
     summaryShown = true;
 
-    const title = sceneRef.add.text(ROOM_WIDTH / 2, 160, "ABSCHLUSS", {
+    const medalLookup = {
+        "GOLD": "GOLD",
+        "SILVER": "SILBER",
+        "BRONZE": "BRONZE",
+        "NONE": "KEINE"
+    };
+    const displayMedal = medalLookup[summary.medal] || summary.medal || "KEINE";
+
+    const title = sceneRef.add.text(ROOM_WIDTH / 2, 108, "ABSCHLUSS", {
         fontFamily: "Arial Black, Arial, sans-serif",
         fontSize: "38px",
         color: "#f5f5f5",
@@ -178,9 +186,9 @@ function showSummaryScreen(summary) {
         "Team: " + (summary.playerName || "-") + "\n\n" +
         "Punkte: " + (summary.totalPoints ?? 0) + " / " + (summary.maxPoints ?? 0) + "\n\n" +
         "Score: " + (summary.scoreOutOf100 ?? 0) + " / 100\n\n" +
-        "Medaille: " + (summary.medal || "NONE");
+        "Medaille: " + displayMedal;
 
-    const summaryText = sceneRef.add.text(ROOM_WIDTH / 2, 330, text, {
+    const summaryText = sceneRef.add.text(ROOM_WIDTH / 2, 213, text, {
         fontFamily: "Arial Black, Arial, sans-serif",
         fontSize: "30px",
         color: "#ffffff",
@@ -211,9 +219,10 @@ function loadSummary() {
 
 function drawReviewRoom() {
     const scene = sceneRef || this;
+    const centerX = ROOM_WIDTH / 2;
 
-    scene.add.rectangle(ROOM_WIDTH / 2, 170, ROOM_WIDTH, 340, 0xf4efe6).setDepth(-20);
-    scene.add.rectangle(ROOM_WIDTH / 2, ROOM_HEIGHT - 210, ROOM_WIDTH, 520, 0xc7925b).setDepth(-20);
+    scene.add.rectangle(centerX, 170, ROOM_WIDTH, 340, 0xf4efe6).setDepth(-20);
+    scene.add.rectangle(centerX, ROOM_HEIGHT - 210, ROOM_WIDTH, 520, 0xc7925b).setDepth(-20);
 
     for (let y = 360; y < ROOM_HEIGHT; y += 64) {
         for (let x = 0; x < ROOM_WIDTH; x += 64) {
@@ -221,13 +230,21 @@ function drawReviewRoom() {
         }
     }
 
-    scene.add.rectangle(ROOM_WIDTH / 2, 26, ROOM_WIDTH, 52, 0xe7dfd1).setDepth(-18);
+    scene.add.rectangle(centerX, 26, ROOM_WIDTH, 52, 0xe7dfd1).setDepth(-18);
 
-    [180, 340, 1660].forEach(x => {
+    [180, 340, ROOM_WIDTH - 340, ROOM_WIDTH - 180].forEach(x => {
         scene.add.image(x, 160, "window").setDepth(-10);
     });
 
-    scene.add.image(ROOM_WIDTH / 2, 190, "board").setDepth(-9);
+    const boardX = centerX;
+    scene.add.image(boardX, 190, "board").setDepth(-9);
+
+    const clockX = boardX + 260;
+    const clockY = 45;
+    scene.add.circle(clockX, clockY, 30, 0xffffff).setDepth(-8);
+    scene.add.circle(clockX, clockY, 30).setStrokeStyle(3, 0x444444).setDepth(-7);
+    scene.add.line(0, 0, clockX, clockY, clockX, clockY - 18, 0x444444).setLineWidth(3).setDepth(-6);
+    scene.add.line(0, 0, clockX, clockY, clockX + 12, clockY, 0x444444).setLineWidth(2).setDepth(-6);
 
     scene.add.text(28, 18, "ERGEBNIS / REVIEW", {
         fontFamily: "Arial Black, Arial, sans-serif",
@@ -245,7 +262,7 @@ function drawReviewRoom() {
         strokeThickness: 4
     }).setScrollFactor(0).setDepth(100);
 
-    scene.add.image(ROOM_WIDTH / 2, 365, "teacherDesk").setDepth(1);
+    scene.add.image(boardX, 365, "teacherDesk").setDepth(1);
 }
 
 function createBoardQuestion(reviewQuestion) {
@@ -330,7 +347,7 @@ function createPointsInfo(reviewQuestion) {
 }
 
 function createNextDoor() {
-    const doorX = 1860;
+    const doorX = ROOM_WIDTH - 140;
     const doorY = 230;
 
     nextDoor = sceneRef.add.image(doorX, doorY, "doorClosed").setDepth(2);
@@ -391,7 +408,7 @@ function fitTextToBox(textObject, maxWidth, maxHeight, startSize, minSize) {
 }
 
 function createPlayer() {
-    player = sceneRef.physics.add.sprite(ROOM_WIDTH / 2, ROOM_HEIGHT - 900, "nerdPlayer");
+    player = sceneRef.physics.add.sprite(ROOM_WIDTH / 2, 500, "nerdPlayer");
     player.setCollideWorldBounds(true);
     player.setDepth(5);
     player.body.setSize(34, 62, true);
