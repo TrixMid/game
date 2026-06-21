@@ -232,7 +232,7 @@ function createComputerDesk() {
         color: "#ffffff",
         stroke: "#000000",
         strokeThickness: 3
-    }).setOrigin(0.5).setDepth(3);
+    }).setOrigin(0.5).setDepth(3).setVisible(false);
     computerDesk.hintText = hint;
 }
 
@@ -241,6 +241,10 @@ function handleGapInteraction() {
     const dx = Math.abs(player.x - computerDesk.x);
     const dy = Math.abs(player.y - computerDesk.y);
     const isNear = dx < 210 * uiScale && dy < 80 * uiScale;
+
+    if (computerDesk.hintText) {
+        computerDesk.hintText.setVisible(isNear);
+    }
 
     if (isNear && Phaser.Input.Keyboard.JustDown(keyE)) {
         showGapOverlay();
@@ -272,7 +276,7 @@ function createGapOverlay() {
     const button = document.createElement("button");
     button.id = "submitGap";
     button.textContent = "Antworten speichern";
-    button.style.cssText = "margin-top:15px; padding:10px 20px; font-size:18px; background:#4CAF50; color:white; border:none; border-radius:5px; cursor:pointer;";
+    button.style.cssText = "margin-top:15px; padding:10px 20px; font-size:18px; background:#18bc9c; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold;";
     overlay.appendChild(container);
     overlay.appendChild(button);
     document.body.appendChild(overlay);
@@ -308,6 +312,7 @@ function populateGapOverlay(question) {
         select.style.margin = "0 10px";
         select.style.padding = "5px";
         select.style.fontSize = "16px";
+        select.style.borderRadius = "4px";
 
         const placeholder = document.createElement("option");
         placeholder.textContent = "Bitte auswählen";
@@ -398,6 +403,12 @@ function saveGapAnswersFromOverlay() {
         const gapId = gaps[i].id;
         const existingIndex = currentGapAnswers.findIndex(a => a.gapId === gapId);
         const selectedOption = gaps[i].options.find(opt => opt.gapOptionId == selectedVal);
+
+        if (!selectedOption) {
+            alert("Fehler bei der Auswahl. Bitte erneut versuchen.");
+            return;
+        }
+
         if (existingIndex >= 0) {
             currentGapAnswers[existingIndex].selectedOptionId = parseInt(selectedVal);
             currentGapAnswers[existingIndex].userText = selectedOption.optionText;
@@ -436,7 +447,7 @@ function updateBoardWithGapAnswers() {
     if (oldBoard) oldBoard.destroy();
 
     const newText = sceneRef.add.text(
-        ROOM_WIDTH / 2 - 120,
+        ROOM_WIDTH / 2,
         190,
         fullText,
         {
@@ -475,12 +486,13 @@ function clearDynamicObjects() {
 
 function drawQuestionRoom() {
     const scene = sceneRef || this;
+    const centerX = ROOM_WIDTH / 2;
 
     /* Wand */
-    scene.add.rectangle(ROOM_WIDTH / 2, 170, ROOM_WIDTH, 340, 0xf4efe6).setDepth(-20);
+    scene.add.rectangle(centerX, 170, ROOM_WIDTH, 340, 0xf4efe6).setDepth(-20);
 
     /* Boden */
-    scene.add.rectangle(ROOM_WIDTH / 2, ROOM_HEIGHT - 210, ROOM_WIDTH, 520, 0xc7925b).setDepth(-20);
+    scene.add.rectangle(centerX, ROOM_HEIGHT - 210, ROOM_WIDTH, 520, 0xc7925b).setDepth(-20);
 
     /* Bodenmuster */
     for (let y = 360; y < ROOM_HEIGHT; y += 64) {
@@ -490,19 +502,19 @@ function drawQuestionRoom() {
     }
 
     /* Deckenleiste */
-    scene.add.rectangle(ROOM_WIDTH / 2, 26, ROOM_WIDTH, 52, 0xe7dfd1).setDepth(-18);
+    scene.add.rectangle(centerX, 26, ROOM_WIDTH, 52, 0xe7dfd1).setDepth(-18);
 
     /* Fenster */
     const windowY = 160;
-    [180, 340, 1660].forEach(x => {
+    [180, 340, 2160, 2320].forEach(x => {
         scene.add.image(x, windowY, "window").setDepth(-10).setScale(uiScale);
     });
 
-    /* Tafel weiter nach links */
-    scene.add.image(ROOM_WIDTH / 2 - 120, 190, "board").setDepth(-9).setScale(uiScale);
+    /* Tafel */
+    scene.add.image(centerX, 190, "board").setDepth(-9).setScale(uiScale);
 
     /* Uhr */
-    const clockX = 1510;
+    const clockX = centerX + 260;
     const clockY = 45;
     scene.add.circle(clockX, clockY, 30, 0xffffff).setDepth(-8);
     scene.add.circle(clockX, clockY, 30).setStrokeStyle(3, 0x444444).setDepth(-7);
@@ -510,7 +522,7 @@ function drawQuestionRoom() {
     scene.add.line(0, 0, clockX, clockY, clockX + 12, clockY, 0x444444).setLineWidth(2).setDepth(-6);
 
     /* Lehrertisch */
-    scene.add.image(ROOM_WIDTH / 2 - 120, 365, "teacherDesk").setDepth(1).setScale(uiScale);
+    scene.add.image(centerX, 365, "teacherDesk").setDepth(1).setScale(uiScale);
 
     scene.add.text(20, 56, `Level ${level} - Frage ${currentQuestionIndex + 1}${questions.length ? " / " + questions.length : ""}`, {
         fontFamily: "Arial, sans-serif",
@@ -530,7 +542,7 @@ function createBoardQuestion(question) {
     }
 
     const boardText = sceneRef.add.text(
-        ROOM_WIDTH / 2 - 120,
+        ROOM_WIDTH / 2,
         205,
         text,
         {
@@ -547,18 +559,19 @@ function createBoardQuestion(question) {
 }
 
 function createAnswerTables(answers) {
+    const centerX = ROOM_WIDTH / 2;
     const positions = [
-        { x: 520, y: 590 },
-        { x: 1480, y: 590 },
-        { x: 520, y: 820 },
-        { x: 1480, y: 820 },
-        { x: 520, y: 1050 },
-        { x: 1480, y: 1050 }
+        { x: centerX - 480, y: 590 },
+        { x: centerX + 480, y: 590 },
+        { x: centerX - 480, y: 820 },
+        { x: centerX + 480, y: 820 },
+        { x: centerX - 480, y: 1050 },
+        { x: centerX + 480, y: 1050 }
     ];
 
     answers.forEach((answer, index) => {
         const pos = positions[index] || {
-            x: 520 + (index % 2) * 960,
+            x: centerX - 480 + (index % 2) * 960,
             y: 590 + Math.floor(index / 2) * 230
         };
 
@@ -612,13 +625,13 @@ function handleTableSelection() {
 }
 
 function createNextDoor() {
-    const doorX = 1860;
+    const doorX = ROOM_WIDTH - 140;
     const doorY = 230;
 
     nextDoor = sceneRef.add.image(doorX, doorY, "doorClosed").setDepth(2).setScale(uiScale);
     sceneRef.physics.add.existing(nextDoor, true);
 
-    nextDoorLabel = sceneRef.add.text(doorX, doorY - 130, "NEXT", {
+    nextDoorLabel = sceneRef.add.text(doorX, doorY - 130, "WEITER", {
         fontFamily: "Arial Black, Arial, sans-serif",
         fontSize: `${Math.round(24 * uiScale)}px`,
         color: "#ffffff",
@@ -657,7 +670,7 @@ function showBoardMessage(message) {
     createPlayer.call(sceneRef);
 
     const msg = sceneRef.add.text(
-        ROOM_WIDTH / 2 - 120,
+        ROOM_WIDTH / 2,
         205,
         message,
         {

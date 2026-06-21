@@ -39,7 +39,7 @@
         <td th:text="${gap.textBefore}"></td>
         <td th:text="${gap.textAfter}"></td>
         <td>
-            <a th:href="@{/questions/{qId}/gapfields/{gfId}/gapoptions(qId=${question.id}, gfId=${gap.id})}">Optionen verwalten</a>
+            <a class="action-link" th:href="@{/questions/{qId}/gapfields/{gfId}/gapoptions(qId=${question.id}, gfId=${gap.id})}">Optionen verwalten</a>
         </td>
     </tr>
     </tbody>
@@ -49,15 +49,15 @@
 <form th:action="@{/questions/{id}/gapfields(id=${question.id})}" method="post" th:object="${gapField}">
     <div>
         <label for="gapIndex">Index:</label>
-        <input type="number" id="gapIndex" th:field="*{gapIndex}">
+        <input type="number" id="gapIndex" th:field="*{gapIndex}" placeholder="Position der Lücke">
     </div>
     <div>
         <label for="textBefore">Text davor:</label>
-        <input type="text" id="textBefore" th:field="*{textBefore}">
+        <input type="text" id="textBefore" th:field="*{textBefore}" placeholder="Text vor der Lücke">
     </div>
     <div>
         <label for="textAfter">Text danach:</label>
-        <input type="text" id="textAfter" th:field="*{textAfter}">
+        <input type="text" id="textAfter" th:field="*{textAfter}" placeholder="Text nach der Lücke">
     </div>
     <div>
         <button type="submit">Lückenfeld hinzufügen</button>
