@@ -27,7 +27,7 @@
     <tr>
         <th>ID</th>
         <th>Titel</th>
-        <th>Teamname</th>
+        <th>Team Name</th>
     </tr>
     </thead>
     <tbody>
@@ -43,10 +43,10 @@
 <form action="/questionsets" method="post" th:object="${questionSet}">
     <div>
         <label for="title">Titel:</label>
-        <input type="text" id="title" th:field="*{title}">
+        <input type="text" id="title" th:field="*{title}" placeholder="Titel des Fragensatzes eingeben">
     </div>
     <div>
-        <label for="team">Teamname:</label>
+        <label for="team">Team Name:</label>
         <select id="team" th:field="*{team}">
             <option th:each="team : ${teams}" th:value="${team.id}" th:text="${team.name}"></option>
         </select>
@@ -59,14 +59,11 @@
 <script>
     document.addEventListener('keydown', function(event) {
         if (event.ctrlKey && event.key === 'p') {
-            if (document.activeElement.tagName.toLowerCase() !== 'input' && document.activeElement.tagName.toLowerCase() !== 'textarea') {
+            const activeElement = document.activeElement.tagName.toLowerCase();
+            if (activeElement !== 'input' && activeElement !== 'textarea') {
                 event.preventDefault();
-                var menu = document.getElementById('menu');
-                if (menu.style.display === 'none') {
-                    menu.style.display = 'block';
-                } else {
-                    menu.style.display = 'none';
-                }
+                const menu = document.getElementById('menu');
+                menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
             }
         }
     });

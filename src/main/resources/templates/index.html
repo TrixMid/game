@@ -11,9 +11,10 @@
     </style>
 </head>
 <body>
-<h1>Quizspiel-Admin</h1>
+<h1>Quizspiel - Administrator Dashboard</h1>
 <div id="menu">
     <ul>
+        <li><a href="/">Startseite</a></li>
         <li><a href="/themes">Themen verwalten</a></li>
         <li><a href="/teams">Teams verwalten</a></li>
         <li><a href="/questionsets">Fragensätze verwalten</a></li>
@@ -24,14 +25,11 @@
 <script>
     document.addEventListener('keydown', function(event) {
         if (event.ctrlKey && event.key === 'p') {
-            if (document.activeElement.tagName.toLowerCase() !== 'input' && document.activeElement.tagName.toLowerCase() !== 'textarea') {
+            const activeElement = document.activeElement.tagName.toLowerCase();
+            if (activeElement !== 'input' && activeElement !== 'textarea') {
                 event.preventDefault();
-                var menu = document.getElementById('menu');
-                if (menu.style.display === 'none') {
-                    menu.style.display = 'block';
-                } else {
-                    menu.style.display = 'none';
-                }
+                const menu = document.getElementById('menu');
+                menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
             }
         }
     });
