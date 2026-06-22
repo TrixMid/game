@@ -43,11 +43,11 @@
 <form action="/themes" method="post" th:object="${theme}">
     <div>
         <label for="name">Name:</label>
-        <input type="text" id="name" th:field="*{name}">
+        <input type="text" id="name" th:field="*{name}" placeholder="Themen-Name eingeben">
     </div>
     <div>
         <label for="description">Beschreibung:</label>
-        <input type="text" id="description" th:field="*{description}">
+        <input type="text" id="description" th:field="*{description}" placeholder="Kurze Beschreibung eingeben">
     </div>
     <div>
         <button type="submit">Thema hinzufügen</button>
@@ -57,14 +57,11 @@
 <script>
     document.addEventListener('keydown', function(event) {
         if (event.ctrlKey && event.key === 'p') {
-            if (document.activeElement.tagName.toLowerCase() !== 'input' && document.activeElement.tagName.toLowerCase() !== 'textarea') {
+            const activeElement = document.activeElement.tagName.toLowerCase();
+            if (activeElement !== 'input' && activeElement !== 'textarea') {
                 event.preventDefault();
-                var menu = document.getElementById('menu');
-                if (menu.style.display === 'none') {
-                    menu.style.display = 'block';
-                } else {
-                    menu.style.display = 'none';
-                }
+                const menu = document.getElementById('menu');
+                menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
             }
         }
     });
