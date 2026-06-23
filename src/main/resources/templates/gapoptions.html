@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>Lückenoptionen verwalten</title>
     <link rel="stylesheet" th:href="@{/admin.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         #menu {
             display: none;
@@ -35,7 +36,10 @@
     <tr th:each="opt : ${gapOptions}">
         <td th:text="${opt.id}"></td>
         <td th:text="${opt.optionText}"></td>
-        <td th:text="${opt.isCorrect}"></td>
+        <td>
+            <span th:if="${opt.isCorrect}" class="badge badge-success">Ja</span>
+            <span th:unless="${opt.isCorrect}" class="badge badge-danger">Nein</span>
+        </td>
         <td th:text="${opt.optionOrder}"></td>
     </tr>
     </tbody>
@@ -66,7 +70,7 @@
             if (document.activeElement.tagName.toLowerCase() !== 'input' && document.activeElement.tagName.toLowerCase() !== 'textarea') {
                 event.preventDefault();
                 var menu = document.getElementById('menu');
-                if (menu.style.display === 'none') {
+                if (menu.style.display === 'none' || menu.style.display === '') {
                     menu.style.display = 'block';
                 } else {
                     menu.style.display = 'none';
