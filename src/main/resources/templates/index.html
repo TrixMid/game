@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Quizspiel-Admin</title>
+    <title>Quizspiel - Administrator Dashboard</title>
     <link rel="stylesheet" th:href="@{/admin.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         #menu {
             display: none;
@@ -11,9 +12,9 @@
     </style>
 </head>
 <body>
-<h1>Quizspiel-Admin</h1>
 <div id="menu">
     <ul>
+        <li><a href="/">Startseite</a></li>
         <li><a href="/themes">Themen verwalten</a></li>
         <li><a href="/teams">Teams verwalten</a></li>
         <li><a href="/questionsets">Fragensätze verwalten</a></li>
@@ -21,13 +22,16 @@
     </ul>
 </div>
 
+<h1>Quizspiel - Administrator Dashboard</h1>
+<p>Willkommen im Administrationsbereich. Nutze <strong>Strg + P</strong>, um das Navigationsmenü zu öffnen.</p>
+
 <script>
     document.addEventListener('keydown', function(event) {
         if (event.ctrlKey && event.key === 'p') {
             if (document.activeElement.tagName.toLowerCase() !== 'input' && document.activeElement.tagName.toLowerCase() !== 'textarea') {
                 event.preventDefault();
                 var menu = document.getElementById('menu');
-                if (menu.style.display === 'none') {
+                if (menu.style.display === 'none' || menu.style.display === '') {
                     menu.style.display = 'block';
                 } else {
                     menu.style.display = 'none';

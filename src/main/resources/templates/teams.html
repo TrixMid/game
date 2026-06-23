@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>Teams verwalten</title>
     <link rel="stylesheet" th:href="@{/admin.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         #menu {
             display: none;
@@ -26,7 +27,7 @@
     <thead>
     <tr>
         <th>ID</th>
-        <th>Teamname</th>
+        <th>Team Name</th>
     </tr>
     </thead>
     <tbody>
@@ -40,8 +41,8 @@
 <h2>Neues Team hinzufügen</h2>
 <form action="/teams" method="post" th:object="${team}">
     <div>
-        <label for="name">Teamname:</label>
-        <input type="text" id="name" th:field="*{name}">
+        <label for="name">Team Name:</label>
+        <input type="text" id="name" th:field="*{name}" placeholder="Team Name eingeben">
     </div>
     <div>
         <button type="submit">Team hinzufügen</button>
@@ -54,7 +55,7 @@
             if (document.activeElement.tagName.toLowerCase() !== 'input' && document.activeElement.tagName.toLowerCase() !== 'textarea') {
                 event.preventDefault();
                 var menu = document.getElementById('menu');
-                if (menu.style.display === 'none') {
+                if (menu.style.display === 'none' || menu.style.display === '') {
                     menu.style.display = 'block';
                 } else {
                     menu.style.display = 'none';

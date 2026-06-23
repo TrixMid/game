@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>Antworten verwalten</title>
     <link rel="stylesheet" th:href="@{/admin.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         #menu {
             display: none;
@@ -35,7 +36,10 @@
     <tr th:each="ans : ${mcAnswers}">
         <td th:text="${ans.id}"></td>
         <td th:text="${ans.optionText}"></td>
-        <td th:text="${ans.isCorrect}"></td>
+        <td>
+            <span th:if="${ans.isCorrect}" class="badge badge-success">Ja</span>
+            <span th:unless="${ans.isCorrect}" class="badge badge-danger">Nein</span>
+        </td>
         <td th:text="${ans.optionOrder}"></td>
     </tr>
     </tbody>
@@ -45,7 +49,7 @@
 <form th:action="@{/questions/{id}/mcanswers(id=${question.id})}" method="post" th:object="${mcAnswer}">
     <div>
         <label for="optionText">Optionstext:</label>
-        <input type="text" id="optionText" th:field="*{optionText}">
+        <input type="text" id="optionText" th:field="*{optionText}" placeholder="Optionstext eingeben">
     </div>
     <div>
         <label for="isCorrect">Ist richtig:</label>
@@ -66,7 +70,7 @@
             if (document.activeElement.tagName.toLowerCase() !== 'input' && document.activeElement.tagName.toLowerCase() !== 'textarea') {
                 event.preventDefault();
                 var menu = document.getElementById('menu');
-                if (menu.style.display === 'none') {
+                if (menu.style.display === 'none' || menu.style.display === '') {
                     menu.style.display = 'block';
                 } else {
                     menu.style.display = 'none';

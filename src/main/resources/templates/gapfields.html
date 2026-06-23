@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>Lückenfelder verwalten</title>
     <link rel="stylesheet" th:href="@{/admin.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         #menu {
             display: none;
@@ -39,7 +40,7 @@
         <td th:text="${gap.textBefore}"></td>
         <td th:text="${gap.textAfter}"></td>
         <td>
-            <a th:href="@{/questions/{qId}/gapfields/{gfId}/gapoptions(qId=${question.id}, gfId=${gap.id})}">Optionen verwalten</a>
+            <a class="action-link" th:href="@{/questions/{qId}/gapfields/{gfId}/gapoptions(qId=${question.id}, gfId=${gap.id})}">Optionen verwalten</a>
         </td>
     </tr>
     </tbody>
@@ -70,7 +71,7 @@
             if (document.activeElement.tagName.toLowerCase() !== 'input' && document.activeElement.tagName.toLowerCase() !== 'textarea') {
                 event.preventDefault();
                 var menu = document.getElementById('menu');
-                if (menu.style.display === 'none') {
+                if (menu.style.display === 'none' || menu.style.display === '') {
                     menu.style.display = 'block';
                 } else {
                     menu.style.display = 'none';
