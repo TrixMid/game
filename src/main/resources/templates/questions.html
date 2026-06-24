@@ -41,11 +41,7 @@
         <td th:text="${q.questionSet.title}"></td>
         <td th:text="${q.questionType}"></td>
         <td th:text="${q.points}"></td>
-        <td>
-            <ul>
-                <li th:each="theme : ${q.themes}" th:text="${theme.name}"></li>
-            </ul>
-        </td>
+        <td th:text="${#strings.join(q.themes.![name], ', ')}"></td>
         <td>
             <a th:if="${q.questionType.name() == 'MC' or q.questionType.name() == 'TF'}" th:href="@{/questions/{id}/mcanswers(id=${q.id})}">Antworten verwalten</a>
             <a th:if="${q.questionType.name() == 'GAP'}" th:href="@{/questions/{id}/gapfields(id=${q.id})}">Lücken verwalten</a>
@@ -58,19 +54,19 @@
 <form action="/questions" method="post" th:object="${question}">
     <div>
         <label for="startText">Fragetext:</label>
-        <textarea id="startText" th:field="*{startText}"></textarea>
+        <textarea id="startText" th:field="*{startText}" placeholder="Fragetext hier eingeben..."></textarea>
     </div>
     <div>
         <label for="endText">Text am Ende:</label>
-        <textarea id="endText" th:field="*{endText}"></textarea>
+        <textarea id="endText" th:field="*{endText}" placeholder="Optionaler Text nach der Frage..."></textarea>
     </div>
     <div>
         <label for="imageUrl">Bild-URL:</label>
-        <input type="text" id="imageUrl" th:field="*{imageUrl}">
+        <input type="text" id="imageUrl" th:field="*{imageUrl}" placeholder="https://example.com/image.png">
     </div>
     <div>
         <label for="points">Punkte:</label>
-        <input type="number" id="points" th:field="*{points}">
+        <input type="number" id="points" th:field="*{points}" placeholder="z.B. 10">
     </div>
     <div>
         <label for="allowsMultiple">Mehrere Antworten erlauben:</label>
