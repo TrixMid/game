@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Quizspiel-Admin</title>
+    <title>Quizspiel - Administrator Dashboard</title>
     <link rel="stylesheet" th:href="@{/admin.css}">
     <style>
         #menu {
@@ -11,15 +11,18 @@
     </style>
 </head>
 <body>
-<h1>Quizspiel-Admin</h1>
+<h1>Quizspiel - Administrator Dashboard</h1>
 <div id="menu">
     <ul>
+        <li><a href="/">Startseite</a></li>
         <li><a href="/themes">Themen verwalten</a></li>
         <li><a href="/teams">Teams verwalten</a></li>
         <li><a href="/questionsets">Fragensätze verwalten</a></li>
         <li><a href="/questions">Fragen verwalten</a></li>
     </ul>
 </div>
+
+<p>Willkommen im Administrator-Dashboard. Drücke <strong>Strg + P</strong>, um das Navigationsmenü zu öffnen.</p>
 
 <script>
     document.addEventListener('keydown', function(event) {
