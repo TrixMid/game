@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Quizspiel-Admin</title>
+    <title>Quizspiel - Administrator Dashboard</title>
     <link rel="stylesheet" th:href="@{/admin.css}">
     <style>
         #menu {
@@ -11,14 +11,40 @@
     </style>
 </head>
 <body>
-<h1>Quizspiel-Admin</h1>
 <div id="menu">
     <ul>
+        <li><a href="/">Startseite</a></li>
         <li><a href="/themes">Themen verwalten</a></li>
         <li><a href="/teams">Teams verwalten</a></li>
         <li><a href="/questionsets">Fragensätze verwalten</a></li>
         <li><a href="/questions">Fragen verwalten</a></li>
     </ul>
+</div>
+
+<h1>Quizspiel - Administrator Dashboard</h1>
+<p>Willkommen im Administrationsbereich. Nutzen Sie <strong>Strg + P</strong>, um das Navigationsmenü zu öffnen.</p>
+
+<div style="margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+    <div class="form" style="padding: 20px; text-align: center;">
+        <h3>Themen</h3>
+        <p>Verwalten Sie die verschiedenen Themengebiete.</p>
+        <a href="/themes" class="action-link">Zur Themenverwaltung</a>
+    </div>
+    <div class="form" style="padding: 20px; text-align: center;">
+        <h3>Teams</h3>
+        <p>Verwalten Sie die teilnehmenden Teams.</p>
+        <a href="/teams" class="action-link">Zur Teamverwaltung</a>
+    </div>
+    <div class="form" style="padding: 20px; text-align: center;">
+        <h3>Fragensätze</h3>
+        <p>Erstellen und bearbeiten Sie Fragensätze.</p>
+        <a href="/questionsets" class="action-link">Zur Fragensatzverwaltung</a>
+    </div>
+    <div class="form" style="padding: 20px; text-align: center;">
+        <h3>Fragen</h3>
+        <p>Verwalten Sie die einzelnen Fragen.</p>
+        <a href="/questions" class="action-link">Zur Fragenverwaltung</a>
+    </div>
 </div>
 
 <script>
