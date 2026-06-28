@@ -233,6 +233,7 @@ function createComputerDesk() {
         stroke: "#000000",
         strokeThickness: 3
     }).setOrigin(0.5).setDepth(3);
+    hint.setVisible(false);
     computerDesk.hintText = hint;
 }
 
@@ -241,6 +242,10 @@ function handleGapInteraction() {
     const dx = Math.abs(player.x - computerDesk.x);
     const dy = Math.abs(player.y - computerDesk.y);
     const isNear = dx < 210 * uiScale && dy < 80 * uiScale;
+
+    if (computerDesk.hintText) {
+        computerDesk.hintText.setVisible(isNear);
+    }
 
     if (isNear && Phaser.Input.Keyboard.JustDown(keyE)) {
         showGapOverlay();
@@ -374,7 +379,7 @@ function buildGapPlaceholderText(question) {
     const gaps = question.gaps || [];
     for (let i = 0; i < gaps.length; i++) {
         const gap = gaps[i];
-        fullText += "___" + (gap.textAfter || "");
+        fullText += (gap.textBefore || "") + "___" + (gap.textAfter || "");
     }
 
     if (question.endText) {
@@ -400,12 +405,12 @@ function saveGapAnswersFromOverlay() {
         const selectedOption = gaps[i].options.find(opt => opt.gapOptionId == selectedVal);
         if (existingIndex >= 0) {
             currentGapAnswers[existingIndex].selectedOptionId = parseInt(selectedVal);
-            currentGapAnswers[existingIndex].userText = selectedOption.optionText;
+            currentGapAnswers[existingIndex].userText = selectedOption ? selectedOption.optionText : "___";
         } else {
             currentGapAnswers.push({
                 gapId: gapId,
                 selectedOptionId: parseInt(selectedVal),
-                userText: selectedOption.optionText
+                userText: selectedOption ? selectedOption.optionText : "___"
             });
         }
     }
@@ -422,7 +427,7 @@ function saveGapAnswersFromOverlay() {
 function updateBoardWithGapAnswers() {
     if (!currentQuestionDetail) return;
     const gaps = currentQuestionDetail.gaps || [];
-    let fullText = "";
+    let fullText = currentQuestionDetail.startText || "";
 
     for (let i = 0; i < gaps.length; i++) {
         const gap = gaps[i];
@@ -431,13 +436,17 @@ function updateBoardWithGapAnswers() {
         fullText += (gap.textBefore || "") + userText + (gap.textAfter || "");
     }
 
+    if (currentQuestionDetail.endText) {
+        fullText += currentQuestionDetail.endText;
+    }
+
     // Alten Tafeltext entfernen (falls vorhanden)
     const oldBoard = sceneRef.children.getByName("boardText");
     if (oldBoard) oldBoard.destroy();
 
     const newText = sceneRef.add.text(
         ROOM_WIDTH / 2 - 120,
-        190,
+        205,
         fullText,
         {
             fontFamily: "Arial Black, Arial, sans-serif",
@@ -475,12 +484,14 @@ function clearDynamicObjects() {
 
 function drawQuestionRoom() {
     const scene = sceneRef || this;
+    const centerX = ROOM_WIDTH / 2;
+    const boardX = centerX - 120;
 
     /* Wand */
-    scene.add.rectangle(ROOM_WIDTH / 2, 170, ROOM_WIDTH, 340, 0xf4efe6).setDepth(-20);
+    scene.add.rectangle(centerX, 170, ROOM_WIDTH, 340, 0xf4efe6).setDepth(-20);
 
     /* Boden */
-    scene.add.rectangle(ROOM_WIDTH / 2, ROOM_HEIGHT - 210, ROOM_WIDTH, 520, 0xc7925b).setDepth(-20);
+    scene.add.rectangle(centerX, ROOM_HEIGHT - 210, ROOM_WIDTH, 520, 0xc7925b).setDepth(-20);
 
     /* Bodenmuster */
     for (let y = 360; y < ROOM_HEIGHT; y += 64) {
@@ -490,19 +501,19 @@ function drawQuestionRoom() {
     }
 
     /* Deckenleiste */
-    scene.add.rectangle(ROOM_WIDTH / 2, 26, ROOM_WIDTH, 52, 0xe7dfd1).setDepth(-18);
+    scene.add.rectangle(centerX, 26, ROOM_WIDTH, 52, 0xe7dfd1).setDepth(-18);
 
     /* Fenster */
     const windowY = 160;
-    [180, 340, 1660].forEach(x => {
+    [180, 340, ROOM_WIDTH - 340, ROOM_WIDTH - 180].forEach(x => {
         scene.add.image(x, windowY, "window").setDepth(-10).setScale(uiScale);
     });
 
-    /* Tafel weiter nach links */
-    scene.add.image(ROOM_WIDTH / 2 - 120, 190, "board").setDepth(-9).setScale(uiScale);
+    /* Tafel */
+    scene.add.image(boardX, 190, "board").setDepth(-9).setScale(uiScale);
 
     /* Uhr */
-    const clockX = 1510;
+    const clockX = boardX + 260;
     const clockY = 45;
     scene.add.circle(clockX, clockY, 30, 0xffffff).setDepth(-8);
     scene.add.circle(clockX, clockY, 30).setStrokeStyle(3, 0x444444).setDepth(-7);
@@ -510,7 +521,7 @@ function drawQuestionRoom() {
     scene.add.line(0, 0, clockX, clockY, clockX + 12, clockY, 0x444444).setLineWidth(2).setDepth(-6);
 
     /* Lehrertisch */
-    scene.add.image(ROOM_WIDTH / 2 - 120, 365, "teacherDesk").setDepth(1).setScale(uiScale);
+    scene.add.image(boardX, 365, "teacherDesk").setDepth(1).setScale(uiScale);
 
     scene.add.text(20, 56, `Level ${level} - Frage ${currentQuestionIndex + 1}${questions.length ? " / " + questions.length : ""}`, {
         fontFamily: "Arial, sans-serif",
@@ -547,18 +558,22 @@ function createBoardQuestion(question) {
 }
 
 function createAnswerTables(answers) {
+    const centerX = ROOM_WIDTH / 2;
+    const leftX = centerX - 480;
+    const rightX = centerX + 480;
+
     const positions = [
-        { x: 520, y: 590 },
-        { x: 1480, y: 590 },
-        { x: 520, y: 820 },
-        { x: 1480, y: 820 },
-        { x: 520, y: 1050 },
-        { x: 1480, y: 1050 }
+        { x: leftX, y: 590 },
+        { x: rightX, y: 590 },
+        { x: leftX, y: 820 },
+        { x: rightX, y: 820 },
+        { x: leftX, y: 1050 },
+        { x: rightX, y: 1050 }
     ];
 
     answers.forEach((answer, index) => {
         const pos = positions[index] || {
-            x: 520 + (index % 2) * 960,
+            x: leftX + (index % 2) * 960,
             y: 590 + Math.floor(index / 2) * 230
         };
 
@@ -612,7 +627,7 @@ function handleTableSelection() {
 }
 
 function createNextDoor() {
-    const doorX = 1860;
+    const doorX = ROOM_WIDTH - 140;
     const doorY = 230;
 
     nextDoor = sceneRef.add.image(doorX, doorY, "doorClosed").setDepth(2).setScale(uiScale);
@@ -783,7 +798,7 @@ async function saveCurrentAnswer() {
 ========================= */
 
 function createPlayer() {
-    player = sceneRef.physics.add.sprite(ROOM_WIDTH / 2, ROOM_HEIGHT - 700, "nerdPlayer");
+    player = sceneRef.physics.add.sprite(ROOM_WIDTH / 2, 500, "nerdPlayer");
     player.setScale(uiScale);
     player.setCollideWorldBounds(true);
     player.setDepth(5);
