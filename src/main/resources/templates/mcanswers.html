@@ -35,7 +35,10 @@
     <tr th:each="ans : ${mcAnswers}">
         <td th:text="${ans.id}"></td>
         <td th:text="${ans.optionText}"></td>
-        <td th:text="${ans.isCorrect}"></td>
+        <td>
+            <span th:if="${ans.isCorrect}" class="badge badge-success">JA</span>
+            <span th:if="${!ans.isCorrect}" class="badge badge-danger">NEIN</span>
+        </td>
         <td th:text="${ans.optionOrder}"></td>
     </tr>
     </tbody>
@@ -45,7 +48,7 @@
 <form th:action="@{/questions/{id}/mcanswers(id=${question.id})}" method="post" th:object="${mcAnswer}">
     <div>
         <label for="optionText">Optionstext:</label>
-        <input type="text" id="optionText" th:field="*{optionText}">
+        <input type="text" id="optionText" th:field="*{optionText}" placeholder="Text der Antwortmöglichkeit">
     </div>
     <div>
         <label for="isCorrect">Ist richtig:</label>
