@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Lückenfelder verwalten</title>
+    <title>Lückenfelder verwalten - Quizspiel</title>
     <link rel="stylesheet" th:href="@{/admin.css}">
     <style>
         #menu {
@@ -20,7 +20,9 @@
         <li><a href="/questions">Fragen verwalten</a></li>
     </ul>
 </div>
+
 <h1 th:text="'Lückenfelder verwalten für Frage: ' + ${question.startText}"></h1>
+
 <h2>Vorhandene Lückenfelder</h2>
 <table>
     <thead>
@@ -39,7 +41,7 @@
         <td th:text="${gap.textBefore}"></td>
         <td th:text="${gap.textAfter}"></td>
         <td>
-            <a th:href="@{/questions/{qId}/gapfields/{gfId}/gapoptions(qId=${question.id}, gfId=${gap.id})}">Optionen verwalten</a>
+            <a class="action-link" th:href="@{/questions/{qId}/gapfields/{gfId}/gapoptions(qId=${question.id}, gfId=${gap.id})}">Optionen verwalten</a>
         </td>
     </tr>
     </tbody>
@@ -53,11 +55,11 @@
     </div>
     <div>
         <label for="textBefore">Text davor:</label>
-        <input type="text" id="textBefore" th:field="*{textBefore}">
+        <input type="text" id="textBefore" th:field="*{textBefore}" placeholder="Textteil vor der Lücke">
     </div>
     <div>
         <label for="textAfter">Text danach:</label>
-        <input type="text" id="textAfter" th:field="*{textAfter}">
+        <input type="text" id="textAfter" th:field="*{textAfter}" placeholder="Textteil nach der Lücke">
     </div>
     <div>
         <button type="submit">Lückenfeld hinzufügen</button>
@@ -70,7 +72,7 @@
             if (document.activeElement.tagName.toLowerCase() !== 'input' && document.activeElement.tagName.toLowerCase() !== 'textarea') {
                 event.preventDefault();
                 var menu = document.getElementById('menu');
-                if (menu.style.display === 'none') {
+                if (menu.style.display === 'none' || menu.style.display === '') {
                     menu.style.display = 'block';
                 } else {
                     menu.style.display = 'none';

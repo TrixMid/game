@@ -1,24 +1,58 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Quizspiel-Admin</title>
+    <title>Quizspiel - Administrator Dashboard</title>
     <link rel="stylesheet" th:href="@{/admin.css}">
     <style>
         #menu {
             display: none;
         }
+        .welcome-card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .shortcut-hint {
+            margin-top: 20px;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        kbd {
+            background-color: #f1f5f9;
+            border-radius: 3px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 1px 1px rgba(0,0,0,.2);
+            color: #334155;
+            display: inline-block;
+            font-size: .85em;
+            font-weight: 700;
+            line-height: 1;
+            padding: 2px 4px;
+            white-space: nowrap;
+        }
     </style>
 </head>
 <body>
-<h1>Quizspiel-Admin</h1>
 <div id="menu">
     <ul>
+        <li><a href="/">Startseite</a></li>
         <li><a href="/themes">Themen verwalten</a></li>
         <li><a href="/teams">Teams verwalten</a></li>
         <li><a href="/questionsets">Fragensätze verwalten</a></li>
         <li><a href="/questions">Fragen verwalten</a></li>
     </ul>
+</div>
+
+<div class="welcome-card">
+    <h1>Quizspiel - Administrator Dashboard</h1>
+    <p>Willkommen im Administrationsbereich des Quizspiels. Hier können Sie Themen, Teams, Fragensätze und Fragen verwalten.</p>
+
+    <div class="shortcut-hint">
+        Drücken Sie <kbd>Strg</kbd> + <kbd>P</kbd>, um das Navigationsmenü zu öffnen.
+    </div>
 </div>
 
 <script>
@@ -27,7 +61,7 @@
             if (document.activeElement.tagName.toLowerCase() !== 'input' && document.activeElement.tagName.toLowerCase() !== 'textarea') {
                 event.preventDefault();
                 var menu = document.getElementById('menu');
-                if (menu.style.display === 'none') {
+                if (menu.style.display === 'none' || menu.style.display === '') {
                     menu.style.display = 'block';
                 } else {
                     menu.style.display = 'none';

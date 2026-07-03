@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Lückenoptionen verwalten</title>
+    <title>Lückenoptionen verwalten - Quizspiel</title>
     <link rel="stylesheet" th:href="@{/admin.css}">
     <style>
         #menu {
@@ -20,7 +20,9 @@
         <li><a href="/questions">Fragen verwalten</a></li>
     </ul>
 </div>
-<h1 th:text="'Lückenoptionen verwalten für Lückenfeld: ' + ${gapField.id}"></h1>
+
+<h1 th:text="'Lückenoptionen verwalten für Lückenfeld ID: ' + ${gapField.id}"></h1>
+
 <h2>Vorhandene Lückenoptionen</h2>
 <table>
     <thead>
@@ -35,7 +37,10 @@
     <tr th:each="opt : ${gapOptions}">
         <td th:text="${opt.id}"></td>
         <td th:text="${opt.optionText}"></td>
-        <td th:text="${opt.isCorrect}"></td>
+        <td>
+            <span th:if="${opt.isCorrect}" class="badge badge-success">Ja</span>
+            <span th:unless="${opt.isCorrect}" class="badge badge-danger">Nein</span>
+        </td>
         <td th:text="${opt.optionOrder}"></td>
     </tr>
     </tbody>
@@ -45,7 +50,7 @@
 <form th:action="@{/questions/{qId}/gapfields/{gfId}/gapoptions(qId=${questionId}, gfId=${gapField.id})}" method="post" th:object="${gapOption}">
     <div>
         <label for="optionText">Optionstext:</label>
-        <input type="text" id="optionText" th:field="*{optionText}">
+        <input type="text" id="optionText" th:field="*{optionText}" placeholder="Text der Antwortmöglichkeit">
     </div>
     <div>
         <label for="isCorrect">Ist richtig:</label>
@@ -66,7 +71,7 @@
             if (document.activeElement.tagName.toLowerCase() !== 'input' && document.activeElement.tagName.toLowerCase() !== 'textarea') {
                 event.preventDefault();
                 var menu = document.getElementById('menu');
-                if (menu.style.display === 'none') {
+                if (menu.style.display === 'none' || menu.style.display === '') {
                     menu.style.display = 'block';
                 } else {
                     menu.style.display = 'none';
