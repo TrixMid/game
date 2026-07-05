@@ -41,14 +41,10 @@
         <td th:text="${q.questionSet.title}"></td>
         <td th:text="${q.questionType}"></td>
         <td th:text="${q.points}"></td>
+        <td th:text="${#strings.join(q.themes.![name], ', ')}"></td>
         <td>
-            <ul>
-                <li th:each="theme : ${q.themes}" th:text="${theme.name}"></li>
-            </ul>
-        </td>
-        <td>
-            <a th:if="${q.questionType.name() == 'MC' or q.questionType.name() == 'TF'}" th:href="@{/questions/{id}/mcanswers(id=${q.id})}">Antworten verwalten</a>
-            <a th:if="${q.questionType.name() == 'GAP'}" th:href="@{/questions/{id}/gapfields(id=${q.id})}">Lücken verwalten</a>
+            <a class="action-link" th:if="${q.questionType.name() == 'MC' or q.questionType.name() == 'TF'}" th:href="@{/questions/{id}/mcanswers(id=${q.id})}">Antworten verwalten</a>
+            <a class="action-link" th:if="${q.questionType.name() == 'GAP'}" th:href="@{/questions/{id}/gapfields(id=${q.id})}">Lücken verwalten</a>
         </td>
     </tr>
     </tbody>
@@ -58,15 +54,15 @@
 <form action="/questions" method="post" th:object="${question}">
     <div>
         <label for="startText">Fragetext:</label>
-        <textarea id="startText" th:field="*{startText}"></textarea>
+        <textarea id="startText" th:field="*{startText}" placeholder="Fragetext eingeben"></textarea>
     </div>
     <div>
         <label for="endText">Text am Ende:</label>
-        <textarea id="endText" th:field="*{endText}"></textarea>
+        <textarea id="endText" th:field="*{endText}" placeholder="Text nach der Antwort eingeben (optional)"></textarea>
     </div>
     <div>
         <label for="imageUrl">Bild-URL:</label>
-        <input type="text" id="imageUrl" th:field="*{imageUrl}">
+        <input type="text" id="imageUrl" th:field="*{imageUrl}" placeholder="URL zum Bild eingeben (optional)">
     </div>
     <div>
         <label for="points">Punkte:</label>

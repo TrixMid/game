@@ -35,29 +35,34 @@
             display: block;
             font-weight: bold;
             margin-bottom: 8px;
-            color: #2c3e50;
+            color: #1e293b;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
         #teamPanel input {
-            padding: 10px 12px;
-            font-size: 15px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            width: 220px;
+            padding: 12px 16px;
+            font-size: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            width: 240px;
             outline: none;
-            transition: border-color 0.3s;
+            transition: all 0.3s ease;
+            color: #1e293b;
         }
 
         #teamPanel input:focus {
             border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
         }
     </style>
 </head>
 <body>
 
 <div id="teamPanel">
-    <label for="teamName">Teamname:</label>
-    <input id="teamName" type="text" placeholder="Team eingeben" maxlength="50" />
+    <label for="teamName">Team Name:</label>
+    <input id="teamName" type="text" placeholder="Team Name eingeben" maxlength="50" />
 </div>
 
 <script>
@@ -162,7 +167,7 @@
         const playerName = teamInput ? teamInput.value.trim() : "";
 
         if (!playerName) {
-            interactHint.setText("Bitte zuerst einen Teamnamen eingeben.");
+            interactHint.setText("Bitte zuerst deinen Team Name eintragen.");
             return;
         }
 
@@ -305,6 +310,31 @@
         g.generateTexture("bookNavy", 52, 18);
         g.clear();
 
+        g.fillStyle(0x884ea0, 1);
+        g.fillRoundedRect(0, 0, 52, 18, 3);
+        g.generateTexture("bookViolet", 52, 18);
+        g.clear();
+
+        g.fillStyle(0x117a65, 1);
+        g.fillRoundedRect(0, 0, 52, 18, 3);
+        g.generateTexture("bookTeal", 52, 18);
+        g.clear();
+
+        g.fillStyle(0x784212, 1);
+        g.fillRoundedRect(0, 0, 52, 18, 3);
+        g.generateTexture("bookBrown", 52, 18);
+        g.clear();
+
+        g.fillStyle(0x717d7e, 1);
+        g.fillRoundedRect(0, 0, 52, 18, 3);
+        g.generateTexture("bookGray", 52, 18);
+        g.clear();
+
+        g.fillStyle(0xd4ac0d, 1);
+        g.fillRoundedRect(0, 0, 52, 18, 3);
+        g.generateTexture("bookGold", 52, 18);
+        g.clear();
+
         g.fillStyle(0x1f1f1f, 1);
         g.fillEllipse(28, 14, 34, 20);
         g.fillStyle(0xf3c9a5, 1);
@@ -401,17 +431,18 @@
             this.add.image(x, 160, "window").setDepth(-10).setScale(uiScale);
         });
 
-        this.add.image(760, 155, "board").setDepth(-9).setScale(uiScale);
-        this.add.text(760, 155, "11 Level zur Auswahl", {
+        this.add.image(centerX, 155, "board").setDepth(-9).setScale(uiScale);
+        this.add.text(centerX, 155, "16 Level zur Auswahl", {
             fontFamily: "Arial Black, Arial, sans-serif",
             fontSize: `${Math.round(32 * uiScale)}px`,
             color: "#f5f5f5"
         }).setOrigin(0.5).setDepth(-8);
 
-        this.add.circle(1050, 92, 32, 0xffffff).setDepth(-8);
-        this.add.circle(1050, 92, 32).setStrokeStyle(3, 0x444444).setDepth(-7);
-        this.add.line(0, 0, 1050, 92, 1050, 72, 0x444444).setLineWidth(3).setDepth(-6);
-        this.add.line(0, 0, 1050, 92, 1062, 92, 0x444444).setLineWidth(2).setDepth(-6);
+        const clockX = centerX + 290;
+        this.add.circle(clockX, 92, 32, 0xffffff).setDepth(-8);
+        this.add.circle(clockX, 92, 32).setStrokeStyle(3, 0x444444).setDepth(-7);
+        this.add.line(0, 0, clockX, 92, clockX, 72, 0x444444).setLineWidth(3).setDepth(-6);
+        this.add.line(0, 0, clockX, 92, clockX + 12, 92, 0x444444).setLineWidth(2).setDepth(-6);
 
         // Lehrertisch – neue Position, da breiter (x=ROOM_WIDTH/2, y=320)
         this.add.image(ROOM_WIDTH / 2, 320, "teacherDesk").setDepth(1).setScale(uiScale);
@@ -469,12 +500,17 @@
             { level: 8, texture: "bookPink" },
             { level: 9, texture: "bookMint" },
             { level: 10, texture: "bookCarrot" },
-            { level: 11, texture: "bookNavy" }
+            { level: 11, texture: "bookNavy" },
+            { level: 12, texture: "bookViolet" },
+            { level: 13, texture: "bookTeal" },
+            { level: 14, texture: "bookBrown" },
+            { level: 15, texture: "bookGray" },
+            { level: 16, texture: "bookGold" }
         ];
 
         const deskCenterX = ROOM_WIDTH / 2;
         const bookWidth = 52 * uiScale;
-        const bookSpacing = 45 * uiScale;
+        const bookSpacing = 35 * uiScale;
         const totalWidth = levelConfigs.length * (bookWidth + bookSpacing) - bookSpacing;
         const startX = deskCenterX - totalWidth / 2 + bookWidth / 2;
 
@@ -513,7 +549,7 @@
     }
 
     function createPlayer() {
-        player = this.physics.add.sprite(ROOM_WIDTH / 2, ROOM_HEIGHT - 150, "nerdPlayer");
+        player = this.physics.add.sprite(ROOM_WIDTH / 2, 500, "nerdPlayer");
         player.setScale(uiScale);
         player.setCollideWorldBounds(true);
         player.setDepth(5);
@@ -522,12 +558,9 @@
     }
 
     function createUI() {
-        const teamInput = document.getElementById("teamName");
-        const inputRect = teamInput.getBoundingClientRect();
-
-        const textX = inputRect.left + 8;
-        const titleY = inputRect.bottom + 8;
-        const subtitleY = inputRect.bottom + 38;
+        const textX = 30 * uiScale;
+        const titleY = 30 * uiScale;
+        const subtitleY = titleY + 35 * uiScale;
 
         titleText = this.add.text(textX, titleY, "LEVELAUSWAHL KLASSENRAUM", {
             fontFamily: "Arial Black, Arial, sans-serif",
@@ -545,7 +578,7 @@
             strokeThickness: 4
         }).setOrigin(0, 0).setScrollFactor(0).setDepth(100);
 
-        reminderText = this.add.text(textX, subtitleY + 28, "Vergiss nicht dein Team einzutragen.", {
+        reminderText = this.add.text(textX, subtitleY + 30 * uiScale, "Vergiss nicht dein Team einzutragen.", {
             fontFamily: "Arial, sans-serif",
             fontSize: `${Math.round(17 * uiScale)}px`,
             color: "#ffffff",
@@ -570,8 +603,6 @@
     }
 
     function handleMovement() {
-        currentInteractable = null;
-
         const left = cursors.left.isDown || keyA.isDown;
         const right = cursors.right.isDown || keyD.isDown;
         const up = cursors.up.isDown || keyW.isDown;
@@ -623,19 +654,19 @@
     function resizeGame(gameSize) {
         this.cameras.resize(gameSize.width, gameSize.height);
 
-        const teamInput = document.getElementById("teamName");
-        const inputRect = teamInput.getBoundingClientRect();
+        const textX = 30 * uiScale;
+        const titleY = 30 * uiScale;
 
         if (titleText) {
-            titleText.setPosition(inputRect.left + 8, inputRect.bottom + 8);
+            titleText.setPosition(textX, titleY);
         }
 
         if (subtitleText) {
-            subtitleText.setPosition(inputRect.left + 8, inputRect.bottom + 38);
+            subtitleText.setPosition(textX, titleY + 35 * uiScale);
         }
 
         if (reminderText) {
-            reminderText.setPosition(inputRect.left + 8, inputRect.bottom + 66);
+            reminderText.setPosition(textX, titleY + 65 * uiScale);
         }
 
         if (interactHint) {
