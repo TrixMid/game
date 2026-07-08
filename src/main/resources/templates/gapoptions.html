@@ -20,7 +20,7 @@
         <li><a href="/questions">Fragen verwalten</a></li>
     </ul>
 </div>
-<h1 th:text="'Lückenoptionen verwalten für Lückenfeld: ' + ${gapField.id}"></h1>
+<h1 th:text="'Lückenoptionen verwalten für Lückenfeld ID: ' + ${gapField.id}"></h1>
 <h2>Vorhandene Lückenoptionen</h2>
 <table>
     <thead>
@@ -35,7 +35,10 @@
     <tr th:each="opt : ${gapOptions}">
         <td th:text="${opt.id}"></td>
         <td th:text="${opt.optionText}"></td>
-        <td th:text="${opt.isCorrect}"></td>
+        <td>
+            <span th:if="${opt.isCorrect}" class="badge badge-success">Richtig</span>
+            <span th:unless="${opt.isCorrect}" class="badge badge-danger">Falsch</span>
+        </td>
         <td th:text="${opt.optionOrder}"></td>
     </tr>
     </tbody>
@@ -45,15 +48,17 @@
 <form th:action="@{/questions/{qId}/gapfields/{gfId}/gapoptions(qId=${questionId}, gfId=${gapField.id})}" method="post" th:object="${gapOption}">
     <div>
         <label for="optionText">Optionstext:</label>
-        <input type="text" id="optionText" th:field="*{optionText}">
+        <input type="text" id="optionText" th:field="*{optionText}" placeholder="Antwortmöglichkeit eingeben">
     </div>
     <div>
-        <label for="isCorrect">Ist richtig:</label>
-        <input type="checkbox" id="isCorrect" th:field="*{isCorrect}">
+        <label for="isCorrect">
+            <input type="checkbox" id="isCorrect" th:field="*{isCorrect}">
+            Ist richtig
+        </label>
     </div>
     <div>
         <label for="optionOrder">Reihenfolge:</label>
-        <input type="number" id="optionOrder" th:field="*{optionOrder}">
+        <input type="number" id="optionOrder" th:field="*{optionOrder}" placeholder="z.B. 1">
     </div>
     <div>
         <button type="submit">Lückenoption hinzufügen</button>
