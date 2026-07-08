@@ -184,7 +184,6 @@ async function goToNextQuestion() {
         if (nextDoor) {
             nextDoor.setTexture("doorClosed");
         }
-        showBoardMessage("Fehler beim Speichern der Antwort.");
         return;
     }
 
@@ -233,6 +232,7 @@ function createComputerDesk() {
         stroke: "#000000",
         strokeThickness: 3
     }).setOrigin(0.5).setDepth(3);
+    hint.setVisible(false);
     computerDesk.hintText = hint;
 }
 
@@ -241,6 +241,10 @@ function handleGapInteraction() {
     const dx = Math.abs(player.x - computerDesk.x);
     const dy = Math.abs(player.y - computerDesk.y);
     const isNear = dx < 210 * uiScale && dy < 80 * uiScale;
+
+    if (computerDesk.hintText) {
+        computerDesk.hintText.setVisible(isNear);
+    }
 
     if (isNear && Phaser.Input.Keyboard.JustDown(keyE)) {
         showGapOverlay();
@@ -253,31 +257,60 @@ function createGapOverlay() {
     overlay.id = "gapOverlay";
     overlay.style.cssText = `
         position: fixed;
-        bottom: 20px;
-        left: 20px;
-        right: 20px;
-        background: rgba(0,0,0,0.85);
-        padding: 20px;
-        border-radius: 15px;
-        color: white;
-        font-family: Arial, sans-serif;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: #ffffff;
+        padding: 40px;
+        border-radius: 12px;
+        color: #1e293b;
+        font-family: 'Inter', sans-serif;
         z-index: 10000;
         display: none;
-        backdrop-filter: blur(5px);
-        max-height: 40%;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        max-width: 800px;
+        width: 90%;
+        max-height: 80vh;
         overflow-y: auto;
+        border: 1px solid #e2e8f0;
     `;
     const container = document.createElement("div");
     container.id = "gapFieldsContainer";
-    const button = document.createElement("button");
-    button.id = "submitGap";
-    button.textContent = "Antworten speichern";
-    button.style.cssText = "margin-top:15px; padding:10px 20px; font-size:18px; background:#4CAF50; color:white; border:none; border-radius:5px; cursor:pointer;";
+
+    const title = document.createElement("h3");
+    title.textContent = "Lückentext ausfüllen";
+    title.style.marginTop = "0";
+    title.style.marginBottom = "25px";
+    title.style.borderBottom = "2px solid #18bc9c";
+    title.style.paddingBottom = "10px";
+
+    const buttonContainer = document.createElement("div");
+    buttonContainer.style.marginTop = "30px";
+    buttonContainer.style.display = "flex";
+    buttonContainer.style.justifyContent = "flex-end";
+    buttonContainer.style.gap = "10px";
+
+    const closeButton = document.createElement("button");
+    closeButton.textContent = "Abbrechen";
+    closeButton.style.cssText = "padding:12px 24px; font-size:16px; background:#f1f5f9; color:#475569; border:none; border-radius:8px; cursor:pointer; font-weight:600;";
+    closeButton.onclick = () => {
+        document.getElementById("gapOverlay").style.display = "none";
+        gapOverlayVisible = false;
+    };
+
+    const submitButton = document.createElement("button");
+    submitButton.id = "submitGap";
+    submitButton.textContent = "Antworten speichern";
+    submitButton.style.cssText = "padding:12px 24px; font-size:16px; background:#18bc9c; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:700;";
+
+    overlay.appendChild(title);
     overlay.appendChild(container);
-    overlay.appendChild(button);
+    buttonContainer.appendChild(closeButton);
+    buttonContainer.appendChild(submitButton);
+    overlay.appendChild(buttonContainer);
     document.body.appendChild(overlay);
 
-    button.addEventListener("click", () => {
+    submitButton.addEventListener("click", () => {
         saveGapAnswersFromOverlay();
     });
 }
@@ -292,25 +325,28 @@ function populateGapOverlay(question) {
         const fieldDiv = document.createElement("div");
         fieldDiv.className = "gap-field";
         fieldDiv.style.marginBottom = "20px";
-        fieldDiv.style.padding = "10px";
-        fieldDiv.style.borderBottom = "1px solid #ccc";
+        fieldDiv.style.lineHeight = "1.8";
+        fieldDiv.style.fontSize = "18px";
 
         // Text vor der Lücke
         if (field.textBefore) {
             const beforeSpan = document.createElement("span");
-            beforeSpan.textContent = field.textBefore;
+            beforeSpan.textContent = field.textBefore + " ";
             fieldDiv.appendChild(beforeSpan);
         }
 
         // Dropdown
         const select = document.createElement("select");
         select.setAttribute("data-gap-id", field.id);
-        select.style.margin = "0 10px";
-        select.style.padding = "5px";
+        select.style.margin = "0 8px";
+        select.style.padding = "8px 12px";
         select.style.fontSize = "16px";
+        select.style.borderRadius = "6px";
+        select.style.border = "1.5px solid #cbd5e1";
+        select.style.outline = "none";
 
         const placeholder = document.createElement("option");
-        placeholder.textContent = "Bitte auswählen";
+        placeholder.textContent = "---";
         placeholder.value = "";
         select.appendChild(placeholder);
 
@@ -327,32 +363,12 @@ function populateGapOverlay(question) {
             select.value = existing.selectedOptionId;
         }
 
-        select.addEventListener("change", (e) => {
-            const selectedId = e.target.value ? parseInt(e.target.value) : null;
-            const idx = currentGapAnswers.findIndex(a => a.gapId === field.id);
-            if (selectedId) {
-                const selectedOption = field.options.find(opt => opt.gapOptionId === selectedId);
-                if (idx >= 0) {
-                    currentGapAnswers[idx].selectedOptionId = selectedId;
-                    currentGapAnswers[idx].userText = selectedOption ? selectedOption.optionText : "";
-                } else {
-                    currentGapAnswers.push({
-                        gapId: field.id,
-                        selectedOptionId: selectedId,
-                        userText: selectedOption ? selectedOption.optionText : ""
-                    });
-                }
-            } else {
-                if (idx >= 0) currentGapAnswers.splice(idx, 1);
-            }
-        });
-
         fieldDiv.appendChild(select);
 
         // Text nach der Lücke
         if (field.textAfter) {
             const afterSpan = document.createElement("span");
-            afterSpan.textContent = field.textAfter;
+            afterSpan.textContent = " " + field.textAfter;
             fieldDiv.appendChild(afterSpan);
         }
 
@@ -362,19 +378,19 @@ function populateGapOverlay(question) {
 
 function showGapOverlay() {
     if (gapOverlayVisible) return;
-    createGapOverlay();               // stellt sicher, dass Overlay existiert
+    createGapOverlay();
     populateGapOverlay(currentQuestionDetail);
     document.getElementById("gapOverlay").style.display = "block";
     gapOverlayVisible = true;
 }
 
 function buildGapPlaceholderText(question) {
-    let fullText = question.startText || "";  // beginnt mit start_text
+    let fullText = question.startText || "";
 
     const gaps = question.gaps || [];
     for (let i = 0; i < gaps.length; i++) {
         const gap = gaps[i];
-        fullText += "___" + (gap.textAfter || "");
+        fullText += (gap.textBefore || "") + " ___ " + (gap.textAfter || "");
     }
 
     if (question.endText) {
@@ -392,7 +408,7 @@ function saveGapAnswersFromOverlay() {
     for (let i = 0; i < selects.length; i++) {
         const selectedVal = selects[i].value;
         if (!selectedVal) {
-            alert("Bitte fülle alle Lücken aus.");
+            alert("Bitte alle Lücken ausfüllen.");
             return;
         }
         const gapId = gaps[i].id;
@@ -413,25 +429,24 @@ function saveGapAnswersFromOverlay() {
     updateBoardWithGapAnswers();
     document.getElementById("gapOverlay").style.display = "none";
     gapOverlayVisible = false;
-
-    if (computerDesk) {
-        computerDesk.setTexture("computerDesk");
-    }
 }
 
 function updateBoardWithGapAnswers() {
     if (!currentQuestionDetail) return;
     const gaps = currentQuestionDetail.gaps || [];
-    let fullText = "";
+    let fullText = currentQuestionDetail.startText || "";
 
     for (let i = 0; i < gaps.length; i++) {
         const gap = gaps[i];
         const answer = currentGapAnswers.find(a => a.gapId === gap.id);
         const userText = answer ? answer.userText : "___";
-        fullText += (gap.textBefore || "") + userText + (gap.textAfter || "");
+        fullText += (gap.textBefore || "") + " " + userText + " " + (gap.textAfter || "");
     }
 
-    // Alten Tafeltext entfernen (falls vorhanden)
+    if (currentQuestionDetail.endText) {
+        fullText += currentQuestionDetail.endText;
+    }
+
     const oldBoard = sceneRef.children.getByName("boardText");
     if (oldBoard) oldBoard.destroy();
 
@@ -475,12 +490,13 @@ function clearDynamicObjects() {
 
 function drawQuestionRoom() {
     const scene = sceneRef || this;
+    const centerX = ROOM_WIDTH / 2;
 
     /* Wand */
-    scene.add.rectangle(ROOM_WIDTH / 2, 170, ROOM_WIDTH, 340, 0xf4efe6).setDepth(-20);
+    scene.add.rectangle(centerX, 170, ROOM_WIDTH, 340, 0xf4efe6).setDepth(-20);
 
     /* Boden */
-    scene.add.rectangle(ROOM_WIDTH / 2, ROOM_HEIGHT - 210, ROOM_WIDTH, 520, 0xc7925b).setDepth(-20);
+    scene.add.rectangle(centerX, ROOM_HEIGHT - 210, ROOM_WIDTH, 520, 0xc7925b).setDepth(-20);
 
     /* Bodenmuster */
     for (let y = 360; y < ROOM_HEIGHT; y += 64) {
@@ -490,19 +506,20 @@ function drawQuestionRoom() {
     }
 
     /* Deckenleiste */
-    scene.add.rectangle(ROOM_WIDTH / 2, 26, ROOM_WIDTH, 52, 0xe7dfd1).setDepth(-18);
+    scene.add.rectangle(centerX, 26, ROOM_WIDTH, 52, 0xe7dfd1).setDepth(-18);
 
     /* Fenster */
     const windowY = 160;
-    [180, 340, 1660].forEach(x => {
+    [180, 340, ROOM_WIDTH - 340, ROOM_WIDTH - 180].forEach(x => {
         scene.add.image(x, windowY, "window").setDepth(-10).setScale(uiScale);
     });
 
-    /* Tafel weiter nach links */
-    scene.add.image(ROOM_WIDTH / 2 - 120, 190, "board").setDepth(-9).setScale(uiScale);
+    const boardX = centerX - 120;
+    /* Tafel */
+    scene.add.image(boardX, 190, "board").setDepth(-9).setScale(uiScale);
 
     /* Uhr */
-    const clockX = 1510;
+    const clockX = boardX + 260;
     const clockY = 45;
     scene.add.circle(clockX, clockY, 30, 0xffffff).setDepth(-8);
     scene.add.circle(clockX, clockY, 30).setStrokeStyle(3, 0x444444).setDepth(-7);
@@ -510,7 +527,7 @@ function drawQuestionRoom() {
     scene.add.line(0, 0, clockX, clockY, clockX + 12, clockY, 0x444444).setLineWidth(2).setDepth(-6);
 
     /* Lehrertisch */
-    scene.add.image(ROOM_WIDTH / 2 - 120, 365, "teacherDesk").setDepth(1).setScale(uiScale);
+    scene.add.image(boardX, 365, "teacherDesk").setDepth(1).setScale(uiScale);
 
     scene.add.text(20, 56, `Level ${level} - Frage ${currentQuestionIndex + 1}${questions.length ? " / " + questions.length : ""}`, {
         fontFamily: "Arial, sans-serif",
@@ -531,7 +548,7 @@ function createBoardQuestion(question) {
 
     const boardText = sceneRef.add.text(
         ROOM_WIDTH / 2 - 120,
-        205,
+        190,
         text,
         {
             fontFamily: "Arial Black, Arial, sans-serif",
@@ -547,18 +564,19 @@ function createBoardQuestion(question) {
 }
 
 function createAnswerTables(answers) {
+    const centerX = ROOM_WIDTH / 2;
     const positions = [
-        { x: 520, y: 590 },
-        { x: 1480, y: 590 },
-        { x: 520, y: 820 },
-        { x: 1480, y: 820 },
-        { x: 520, y: 1050 },
-        { x: 1480, y: 1050 }
+        { x: centerX - 480, y: 590 },
+        { x: centerX + 480, y: 590 },
+        { x: centerX - 480, y: 820 },
+        { x: centerX + 480, y: 820 },
+        { x: centerX - 480, y: 1050 },
+        { x: centerX + 480, y: 1050 }
     ];
 
     answers.forEach((answer, index) => {
         const pos = positions[index] || {
-            x: 520 + (index % 2) * 960,
+            x: centerX - 480 + (index % 2) * 960,
             y: 590 + Math.floor(index / 2) * 230
         };
 
@@ -612,13 +630,13 @@ function handleTableSelection() {
 }
 
 function createNextDoor() {
-    const doorX = 1860;
+    const doorX = ROOM_WIDTH - 140;
     const doorY = 230;
 
     nextDoor = sceneRef.add.image(doorX, doorY, "doorClosed").setDepth(2).setScale(uiScale);
     sceneRef.physics.add.existing(nextDoor, true);
 
-    nextDoorLabel = sceneRef.add.text(doorX, doorY - 130, "NEXT", {
+    nextDoorLabel = sceneRef.add.text(doorX, doorY - 130, "WEITER", {
         fontFamily: "Arial Black, Arial, sans-serif",
         fontSize: `${Math.round(24 * uiScale)}px`,
         color: "#ffffff",
@@ -634,8 +652,6 @@ function handleDoorOverlap() {
 
     if (isOverlapping) {
         goToNextQuestion();
-    } else {
-        nextDoor.setTexture("doorClosed");
     }
 }
 
@@ -658,7 +674,7 @@ function showBoardMessage(message) {
 
     const msg = sceneRef.add.text(
         ROOM_WIDTH / 2 - 120,
-        205,
+        190,
         message,
         {
             fontFamily: "Arial Black, Arial, sans-serif",
@@ -738,16 +754,8 @@ async function saveCurrentGapAnswer() {
     // Prüfen, ob alle Lücken ausgefüllt sind
     const gaps = currentQuestionDetail.gaps || [];
     if (currentGapAnswers.length !== gaps.length) {
-        alert("Bitte fülle alle Lücken aus (über den Computer).");
+        alert("Bitte alle Lücken ausfüllen.");
         return false;
-    }
-
-    // Sicherstellen, dass jede Lücke eine gültige Option ID hat
-    for (let answer of currentGapAnswers) {
-        if (answer.selectedOptionId === null) {
-            alert("Eine oder mehrere Lücken enthalten ungültige Eingaben. Bitte korrigiere sie.");
-            return false;
-        }
     }
 
     // Array im erwarteten Format für Backend erstellen
@@ -783,12 +791,12 @@ async function saveCurrentAnswer() {
 ========================= */
 
 function createPlayer() {
-    player = sceneRef.physics.add.sprite(ROOM_WIDTH / 2, ROOM_HEIGHT - 700, "nerdPlayer");
+    player = sceneRef.physics.add.sprite(ROOM_WIDTH / 2, 500, "nerdPlayer");
     player.setScale(uiScale);
     player.setCollideWorldBounds(true);
     player.setDepth(5);
-    player.body.setSize(34 / uiScale, 62 / uiScale, true);
-    player.body.setOffset(11 / uiScale, 20 / uiScale);
+    player.body.setSize(34, 62, true);
+    player.body.setOffset(11, 20);
 }
 
 function handleMovement() {
